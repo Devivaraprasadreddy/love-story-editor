@@ -1160,81 +1160,232 @@ function Songs() {
   );
 }
 
-function TeaserTrailerReel() {
-  const slides = [
-    ...FRAME_PHOTOS.slice(0, 14).map((p) => ({ kind: "image" as const, src: p.src, label: p.label })),
-    ...TRAILER_VIDEOS.map((v) => ({ kind: "video" as const, src: v.src, label: v.label })),
-    ...TEASER_VIDEOS.map((v) => ({ kind: "video" as const, src: v.src, label: v.label })),
+type CinemaSlide =
+  | { kind: "title"; title: string; subtitle: string }
+  | { kind: "image"; src: string; label: string }
+  | { kind: "video"; src: string; label: string }
+  | { kind: "end"; title: string; subtitle: string };
+
+function CinemaReel({ mode }: { mode: "teaser" | "trailer" }) {
+  const photoPool = FRAME_PHOTOS;
+  const videoPool = mode === "teaser" ? TEASER_VIDEOS : TRAILER_VIDEOS;
+  const photoCount = mode === "teaser" ? 6 : 12;
+
+  const slides: CinemaSlide[] = [
+    {
+      kind: "title",
+      title: mode === "teaser" ? "A MISRI FILM" : "MISRI × REDDY",
+      subtitle: mode === "teaser" ? "Teaser · Coming from the heart" : "The Official Trailer · 20 Months",
+    },
+    ...photoPool.slice(0, photoCount).map<CinemaSlide>((p) => ({ kind: "image", src: p.src, label: p.label })),
+    ...videoPool.map<CinemaSlide>((v) => ({ kind: "video", src: v.src, label: v.label })),
+    {
+      kind: "end",
+      title: mode === "teaser" ? "FULL TRAILER OUT NOW" : "ONLY ON THIS WEBSITE",
+      subtitle: mode === "teaser" ? "Switch to Trailer tab ↑" : "Directed by Reddy · Starring Misri 🤍",
+    },
   ];
+
   const [index, setIndex] = useState(0);
-  const current = slides[index % slides.length];
+  const [playing, setPlaying] = useState(true);
+  const current = slides[index];
+  const total = slides.length;
 
   useEffect(() => {
-    if (current?.kind === "video") return; // videos advance on ended
-    const t = setTimeout(() => setIndex((i) => (i + 1) % slides.length), 3500);
+    setIndex(0);
+  }, [mode]);
+
+  useEffect(() => {
+    if (!playing) return;
+    if (current?.kind === "video") return;
+    const dur = current?.kind === "title" || current?.kind === "end" ? 2600 : 2200;
+    const t = setTimeout(() => setIndex((i) => (i + 1) % total), dur);
     return () => clearTimeout(t);
-  }, [index, current?.kind, slides.length]);
+  }, [index, playing, current?.kind, total]);
 
   return (
-    <div className="mt-6 rounded-2xl border border-amber-200/15 bg-black/40 p-4">
-      <p className="mb-3 text-center text-[11px] uppercase tracking-[0.3em] text-amber-200/80">
-        Teaser × Trailer reel · all photos &amp; reels
-      </p>
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
-        {current?.kind === "image" ? (
-          <img
-            key={current.src}
-            src={current.src}
-            alt={current.label}
-            className="h-full w-full object-cover"
+    <div className="mt-4">
+      <div className="relative overflow-hidden rounded-2xl border border-amber-200/20 bg-black shadow-[0_0_50px_rgba(250,204,21,0.15)]">
+        {/* cinema letterbox bars */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-6 bg-black" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-6 bg-black" />
+
+        <div className="relative aspect-video w-full bg-black">
+          <AnimatePresence mode="wait">
+            {current?.kind === "title" || current?.kind === "end" ? (
+              <motion.div
+                key={`title-${index}`}
+                initial={{ opacity: 0, scale: 1.05 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.8 }}
+                className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-black via-[#150812] to-black px-6 text-center"
+              >
+                <p className="text-[10px] uppercase tracking-[0.5em] text-amber-200/70">
+                  {mode === "teaser" ? "Teaser" : "Official Trailer"}
+                </p>
+                <h3 className="mt-3 font-serif text-3xl font-bold text-amber-100 md:text-5xl">
+                  {current.title}
+                </h3>
+                <p className="mt-3 max-w-md text-sm italic text-rose-100/80 md:text-base">
+                  {current.subtitle}
+                </p>
+              </motion.div>
+            ) : current?.kind === "image" ? (
+              <motion.img
+                key={`img-${index}`}
+                src={current.src}
+                alt={current.label}
+                initial={{ opacity: 0, scale: 1.1 }}
+                animate={{ opacity: 1, scale: 1.02 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.9, ease: "easeOut" }}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            ) : (
+              <video
+                key={`vid-${index}`}
+                src={current?.src}
+                autoPlay
+                muted
+                playsInline
+                onEnded={() => setIndex((i) => (i + 1) % total)}
+                className="absolute inset-0 h-full w-full object-contain"
+              />
+            )}
+          </AnimatePresence>
+
+          {/* film grain */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-10 opacity-[0.08] mix-blend-overlay"
+            style={{
+              backgroundImage:
+                "radial-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), radial-gradient(rgba(0,0,0,0.6) 1px, transparent 1px)",
+              backgroundSize: "3px 3px, 5px 5px",
+            }}
           />
-        ) : (
-          <video
-            key={current?.src}
-            src={current?.src}
-            autoPlay
-            muted
-            playsInline
-            onEnded={() => setIndex((i) => (i + 1) % slides.length)}
-            className="h-full w-full object-contain"
-          />
-        )}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 text-center">
-          <p className="text-xs text-rose-100/90">{current?.label}</p>
-          <p className="text-[10px] uppercase tracking-widest text-amber-200/70">
-            {(index % slides.length) + 1} / {slides.length}
-          </p>
+
+          {current?.kind !== "title" && current?.kind !== "end" && (
+            <div className="absolute inset-x-0 bottom-6 z-30 flex items-end justify-between bg-gradient-to-t from-black/90 to-transparent px-5 pb-2 pt-10">
+              <p className="font-serif text-xs italic text-rose-100/90 md:text-sm">
+                {(current as { label: string }).label}
+              </p>
+              <p className="text-[10px] uppercase tracking-[0.3em] text-amber-200/80">
+                {index + 1}/{total}
+              </p>
+            </div>
+          )}
         </div>
       </div>
-      <div className="mt-3 flex flex-col items-center gap-2">
-        <p className="text-center text-[11px] uppercase tracking-[0.25em] text-rose-200/70">
-          🎶 Background music — add your Telugu love song below
+
+      {/* controls */}
+      <div className="mt-3 flex items-center justify-center gap-3">
+        <button
+          onClick={() => setIndex((i) => (i - 1 + total) % total)}
+          className="rounded-full bg-white/10 px-4 py-2 text-xs text-amber-100 hover:bg-white/20"
+        >
+          ‹ Prev
+        </button>
+        <button
+          onClick={() => setPlaying((p) => !p)}
+          className="inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold text-black"
+          style={{ background: "var(--gradient-gold)" }}
+        >
+          {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+          {playing ? "Pause" : "Play"}
+        </button>
+        <button
+          onClick={() => setIndex((i) => (i + 1) % total)}
+          className="rounded-full bg-white/10 px-4 py-2 text-xs text-amber-100 hover:bg-white/20"
+        >
+          Next ›
+        </button>
+      </div>
+
+      {/* poster strip */}
+      <div className="mt-4 grid grid-cols-6 gap-1.5 md:grid-cols-10">
+        {slides.map((s, i) => {
+          const isActive = i === index;
+          return (
+            <button
+              key={i}
+              onClick={() => setIndex(i)}
+              className={`relative aspect-square overflow-hidden rounded-md border ${
+                isActive ? "border-amber-300 ring-2 ring-amber-300/60" : "border-white/10"
+              }`}
+            >
+              {s.kind === "image" ? (
+                <img src={s.src} alt="" className="h-full w-full object-cover" />
+              ) : s.kind === "video" ? (
+                <div className="flex h-full w-full items-center justify-center bg-rose-950/50">
+                  <Play className="h-3 w-3 text-amber-200" />
+                </div>
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-black">
+                  <span className="text-[8px] font-semibold text-amber-200">
+                    {s.kind === "title" ? "TITLE" : "END"}
+                  </span>
+                </div>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function TeaserTrailerReel() {
+  const [mode, setMode] = useState<"teaser" | "trailer">("teaser");
+
+  return (
+    <div className="mt-6 rounded-2xl border border-amber-200/15 bg-black/60 p-4 shadow-glow">
+      <div className="mb-3 flex flex-col items-center gap-2">
+        <p className="text-[10px] uppercase tracking-[0.5em] text-amber-200/80">
+          🎬 Now Showing
+        </p>
+        <h4 className="font-serif text-xl text-amber-100 md:text-2xl">
+          Misri × Reddy · The Movie
+        </h4>
+        <div className="flex overflow-hidden rounded-full border border-amber-200/30 bg-black/40">
+          <button
+            onClick={() => setMode("teaser")}
+            className={`px-5 py-1.5 text-xs uppercase tracking-[0.3em] ${
+              mode === "teaser" ? "bg-amber-300 text-black" : "text-amber-100 hover:bg-white/10"
+            }`}
+          >
+            Teaser
+          </button>
+          <button
+            onClick={() => setMode("trailer")}
+            className={`px-5 py-1.5 text-xs uppercase tracking-[0.3em] ${
+              mode === "trailer" ? "bg-amber-300 text-black" : "text-amber-100 hover:bg-white/10"
+            }`}
+          >
+            Trailer
+          </button>
+        </div>
+      </div>
+
+      <CinemaReel mode={mode} />
+
+      <div className="mt-4 rounded-xl border border-white/10 bg-black/40 p-3">
+        <p className="mb-2 text-center text-[10px] uppercase tracking-[0.3em] text-rose-200/70">
+          🎶 Background Score · Telugu Love
         </p>
         <audio
           controls
           loop
+          autoPlay
           className="w-full"
           src="https://cdn.pixabay.com/audio/2024/05/13/audio_4ada34091b.mp3"
         >
           Your browser does not support audio playback.
         </audio>
-        <p className="text-center text-[10px] text-muted-foreground">
-          Tip: paste any Telugu love song mp3 URL into the audio src to swap the track.
+        <p className="mt-1 text-center text-[10px] text-muted-foreground">
+          Tip: paste any Telugu love-song mp3 URL into the audio src to swap the score.
         </p>
-        <div className="mt-2 flex gap-2">
-          <button
-            onClick={() => setIndex((i) => (i - 1 + slides.length) % slides.length)}
-            className="rounded-full bg-white/10 px-4 py-1.5 text-xs hover:bg-white/20"
-          >
-            ‹ Prev
-          </button>
-          <button
-            onClick={() => setIndex((i) => (i + 1) % slides.length)}
-            className="rounded-full bg-white/10 px-4 py-1.5 text-xs hover:bg-white/20"
-          >
-            Next ›
-          </button>
-        </div>
       </div>
     </div>
   );
