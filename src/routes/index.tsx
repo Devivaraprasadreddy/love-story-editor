@@ -1,29 +1,82 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Login } from "@/components/birthday/Login";
+import { Welcome } from "@/components/birthday/Welcome";
+import { Dashboard } from "@/components/birthday/Dashboard";
+import { GiftBoxOpen } from "@/components/birthday/GiftBoxOpen";
+import { SurpriseIntro } from "@/components/birthday/SurpriseIntro";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "The Journey of Misri & Reddy" },
+      { name: "description", content: "A cinematic birthday surprise for Misritha — built with love by Reddy." },
+      { property: "og:title", content: "The Journey of Misri & Reddy" },
+      { property: "og:description", content: "A cinematic birthday surprise for Misritha — built with love by Reddy." },
     ],
   }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [stage, setStage] = useState<"gift" | "intro" | "login" | "welcome" | "dashboard">("gift");
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <AnimatePresence mode="wait">
+      {stage === "gift" && (
+        <motion.div
+          key="gift"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <GiftBoxOpen onOpen={() => setStage("intro")} />
+        </motion.div>
+      )}
+      {stage === "intro" && (
+        <motion.div
+          key="intro"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <SurpriseIntro onDone={() => setStage("login")} />
+        </motion.div>
+      )}
+      {stage === "login" && (
+        <motion.div
+          key="login"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <Login onSuccess={() => setStage("welcome")} />
+        </motion.div>
+      )}
+      {stage === "welcome" && (
+        <motion.div
+          key="welcome"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <Welcome onOpen={() => setStage("dashboard")} />
+        </motion.div>
+      )}
+      {stage === "dashboard" && (
+        <motion.div
+          key="dashboard"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8 }}
+        >
+          <Dashboard />
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
