@@ -56,6 +56,13 @@ import misriVideo1 from "@/assets/misri_video1.mov.asset.json";
 import misriVideo2 from "@/assets/misri_video2.mov.asset.json";
 import misriVideo3 from "@/assets/misri_video3.mov.asset.json";
 import misriSchoolChild from "@/assets/misri_school_child.png.asset.json";
+import newPhoto1Chicken from "@/assets/new_photo_1_chicken.jpg.asset.json";
+import newPhoto2ChanviReel from "@/assets/new_photo_2_chanvi_reel.mov.asset.json";
+import newPhoto3Classroom from "@/assets/new_photo_3_classroom.mov.asset.json";
+import newPhoto4ChanviMisritha from "@/assets/new_photo_4_chanvi_misritha.mov.asset.json";
+import newPhoto5Deloitte from "@/assets/new_photo_5_deloitte.jpg.asset.json";
+import newPhoto6Diet from "@/assets/new_photo_6_diet.jpg.asset.json";
+import newPhoto7NewYear from "@/assets/new_photo_7_newyear.mp4.asset.json";
 
 const NAV = [
   { id: "home", label: "Home" },
@@ -1370,26 +1377,80 @@ function TeaserTrailerReel() {
 
       <CinemaReel mode={mode} />
 
-      <div className="mt-4 rounded-xl border border-white/10 bg-black/40 p-3">
-        <p className="mb-2 text-center text-[10px] uppercase tracking-[0.3em] text-rose-200/70">
-          🎶 Background Score · Telugu Love
-        </p>
-        <audio
-          controls
-          loop
-          autoPlay
-          className="w-full"
-          src="https://cdn.pixabay.com/audio/2024/05/13/audio_4ada34091b.mp3"
-        >
-          Your browser does not support audio playback.
-        </audio>
-        <p className="mt-1 text-center text-[10px] text-muted-foreground">
-          Tip: paste any Telugu love-song mp3 URL into the audio src to swap the score.
-        </p>
-      </div>
+      <CinemaScore />
     </div>
   );
 }
+
+function CinemaScore() {
+  const TRACKS = [
+    { label: "Cinematic Indian Theme", url: "https://www.bensound.com/bensound-music/bensound-india.mp3" },
+    { label: "Romantic Strings", url: "https://www.bensound.com/bensound-music/bensound-romantic.mp3" },
+    { label: "Sweet Love", url: "https://www.bensound.com/bensound-music/bensound-sweet.mp3" },
+  ];
+  const [trackIdx, setTrackIdx] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const toggle = () => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (a.paused) {
+      a.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    } else {
+      a.pause();
+      setPlaying(false);
+    }
+  };
+
+  return (
+    <div className="mt-4 rounded-xl border border-white/10 bg-black/40 p-3">
+      <p className="mb-2 text-center text-[10px] uppercase tracking-[0.3em] text-rose-200/70">
+        🎶 Background Score · Telugu / Cinematic Love
+      </p>
+      <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
+        <button
+          onClick={toggle}
+          className="rounded-full bg-amber-300 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-black hover:bg-amber-200"
+        >
+          {playing ? "⏸ Pause Score" : "▶ Play Score"}
+        </button>
+        {TRACKS.map((t, i) => (
+          <button
+            key={i}
+            onClick={() => {
+              setTrackIdx(i);
+              setTimeout(() => {
+                audioRef.current?.load();
+                audioRef.current?.play().then(() => setPlaying(true)).catch(() => undefined);
+              }, 50);
+            }}
+            className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] ${
+              i === trackIdx ? "bg-rose-300 text-black" : "border border-white/20 text-amber-100 hover:bg-white/10"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <audio
+        ref={audioRef}
+        controls
+        loop
+        className="w-full"
+        src={TRACKS[trackIdx].url}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      >
+        Your browser does not support audio playback.
+      </audio>
+      <p className="mt-1 text-center text-[10px] text-muted-foreground">
+        Tap ▶ Play Score — browsers block autoplay until you click. Switch tracks anytime.
+      </p>
+    </div>
+  );
+}
+
 
 function FriendshipFrame() {
 
@@ -2499,6 +2560,16 @@ const REAL_PHOTOS: { src: string; caption: string; note: string }[] = [
   },
 ];
 
+const NEW_HIGHLIGHTS: { kind: "image" | "video"; src: string; eyebrow: string; title: string; caption: string }[] = [
+  { kind: "image", src: newPhoto1Chicken.url, eyebrow: "Photo 1 · At the function", title: "Misri eating chicken 😋🍗", caption: "Aa chinna bite, aa cute focus — naa Misri ki appetite kuda divine ga untundhi." },
+  { kind: "video", src: newPhoto2ChanviReel.url, eyebrow: "Photo 2 · Reel with Chanvi", title: "Chanvi & Misri — best-friend reel 🎬🤍", caption: "Aa giggles, aa sync — chusthe enni saarlu chusina inkokasari chudali anipistundhi." },
+  { kind: "video", src: newPhoto3Classroom.url, eyebrow: "Photo 3 · Captured by her", title: "Her classroom · the video she shot 🎥📚", caption: "Nuvvu nee classroom ni capture chesina aa frame — naaku nee world ni chupinchina mokka window." },
+  { kind: "video", src: newPhoto4ChanviMisritha.url, eyebrow: "Photo 4 · Cousin love", title: "How Chanvi loves Misritha 👯‍♀️💞", caption: "Cousin kaadu, soul-sister. Ee bond chuste love anedhi inka pure ga undhi anipistundhi." },
+  { kind: "image", src: newPhoto5Deloitte.url, eyebrow: "Photo 5 · Deloitte office", title: "Her Deloitte office day 💼✨", caption: "Nee dream office lo nuvvu — aa frame chustunna prati saari, naa heart silent ga proud feel avtundhi." },
+  { kind: "image", src: newPhoto6Diet.url, eyebrow: "Photo 6 · DIET Rajahmundry", title: "DIET · Rajahmundry days 📖🏫", caption: "Nuvvu fight chesina aa rojulu — ee gadi gadiloo nee hard work, nee patience daagi undi." },
+  { kind: "video", src: newPhoto7NewYear.url, eyebrow: "Photo 7 · New Year reel", title: "Her New Year reel 🎆💫", caption: "Color, smile, vibe — antha okate frame lo. Replay this and tell me you don't smile." },
+];
+
 function RealMemories() {
   const [active, setActive] = useState<number | null>(null);
   return (
@@ -2506,6 +2577,31 @@ function RealMemories() {
       <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground md:text-base">
         Real moments. Real photos. Real proof that you walked through my life.
       </p>
+
+      <div className="mb-10 grid gap-4 md:grid-cols-2">
+        {NEW_HIGHLIGHTS.map((h, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.05 }}
+            className="glass overflow-hidden rounded-2xl shadow-glow"
+          >
+            <div className="border-b border-white/10 px-4 py-2 text-center">
+              <p className="text-[10px] uppercase tracking-[0.3em] text-primary">{h.eyebrow}</p>
+              <h4 className="mt-1 font-serif text-base text-gradient-gold md:text-lg">{h.title}</h4>
+            </div>
+            {h.kind === "image" ? (
+              <img src={h.src} alt={h.title} loading="lazy" className="aspect-video w-full bg-black object-cover" />
+            ) : (
+              <video src={h.src} controls playsInline preload="metadata" className="aspect-video w-full bg-black" />
+            )}
+            <p className="px-4 py-3 text-center text-xs italic text-rose-300/90 md:text-sm">{h.caption}</p>
+          </motion.div>
+        ))}
+      </div>
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
