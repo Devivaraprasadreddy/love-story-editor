@@ -1451,11 +1451,6 @@ function CinemaScore() {
   );
 }
 
-function FilmGrainOverlayPlaceholder() {
-  return null;
-    </div>
-  );
-}
 
 function FriendshipFrame() {
 
