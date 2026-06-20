@@ -12,13 +12,6 @@ import misriDeloitteDay1 from "@/assets/misri_deloitte_day1.jpeg.asset.json";
 import misriDscHostel from "@/assets/misri_dsc_hostel.jpeg.asset.json";
 import misriFestival from "@/assets/misri_festival.jpeg.asset.json";
 import misriSchoolChild from "@/assets/misri_school_child.png.asset.json";
-import uploadedFoodMemory from "@/assets/misri_uploaded_food_memory.jpg.asset.json";
-import uploadedOfficeMemory from "@/assets/misri_uploaded_office_memory.jpg.asset.json";
-import uploadedHomeMemory from "@/assets/misri_uploaded_home_memory.jpg.asset.json";
-import funnyReel1 from "@/assets/misri_funny_reel_1.mov.asset.json";
-import funnyReel2 from "@/assets/misri_funny_reel_2.mov.asset.json";
-import funnyReel3 from "@/assets/misri_funny_reel_3.mov.asset.json";
-import specialReel4 from "@/assets/misri_special_reel_4.mp4.asset.json";
 import abhishekamNew1 from "@/assets/abhishekam_new_1.mp4.asset.json";
 import abhishekamNew2 from "@/assets/abhishekam_new_2.mp4.asset.json";
 import abhishekamNew3 from "@/assets/abhishekam_new_3.mp4.asset.json";
@@ -56,9 +49,6 @@ export const NEW_REELS = [
 export const FRAME_PHOTOS = [
   ...NEW_PHOTOS,
   ...[
-    { asset: uploadedOfficeMemory, label: "Office pink dress memory" },
-    { asset: uploadedFoodMemory, label: "Food moment memory" },
-    { asset: uploadedHomeMemory, label: "Home photo memory" },
     { asset: misriPortrait, label: "Misri portrait" },
     { asset: meMisri, label: "Me and Misri" },
     { asset: misriMall, label: "Mall memory" },
@@ -83,16 +73,13 @@ const newReelEntries: MediaEntry[] = NEW_REELS;
 
 export const TEASER_VIDEOS: MediaEntry[] = [
   ...newReelEntries,
-  { src: specialReel4.url, label: "Special reel" },
-  { src: funnyReel2.url, label: "Funny reel short" },
 ];
 
 export const TRAILER_VIDEOS: MediaEntry[] = [
   ...newReelEntries,
-  { src: funnyReel1.url, label: "Misri reel one" },
-  { src: funnyReel3.url, label: "Misri reel three" },
-  { src: specialReel4.url, label: "Special reel four" },
 ];
+
+
 
 
 export const ABHISHEKAM_VIDEOS = [

@@ -34,17 +34,17 @@ import misriMall from "@/assets/misri_mall.asset.json";
 import misriChild from "@/assets/misri_child.asset.json";
 import templePic from "@/assets/temple.asset.json";
 import deloitteGift from "@/assets/deloitte_gift.asset.json";
-import ringPic from "@/assets/ring.jpeg.asset.json";
+import ringPic from "@/assets/ring_new.jpeg.asset.json";
 import abhishekamTemple from "@/assets/abhishekam_temple.jpeg.asset.json";
 import misriPpt1 from "@/assets/misri_ppt1.jpeg.asset.json";
 import misriPpt2 from "@/assets/misri_ppt2.jpeg.asset.json";
 import misriDeloitteLaugh from "@/assets/misri_deloitte_laugh.jpeg.asset.json";
-import teddyDustbin from "@/assets/teddy_dustbin.jpeg.asset.json";
-import bdayTshirt from "@/assets/bday_tshirt.jpeg.asset.json";
+import teddyDustbin from "@/assets/teddy_dustbin_new.jpeg.asset.json";
+import bdayTshirt from "@/assets/bday_tshirt_new.jpeg.asset.json";
 import abhishekamPic1 from "@/assets/abhishekam_pic1.jpeg.asset.json";
 import abhishekamPic2 from "@/assets/abhishekam_pic2.jpeg.asset.json";
 import meMisri from "@/assets/me_misri.jpeg.asset.json";
-import classroomVideo from "@/assets/classroom_video.mp4.asset.json";
+import classroomVideo from "@/assets/classroom_video_new.mp4.asset.json";
 import misriChicken from "@/assets/misri_chicken.jpeg.asset.json";
 import misriChanviSelfie from "@/assets/misri_chanvi_selfie.jpeg.asset.json";
 import misriBabyLove from "@/assets/misri_baby_love.jpeg.asset.json";
@@ -1383,73 +1383,82 @@ function TeaserTrailerReel() {
 }
 
 function CinemaScore() {
+  // Telugu love / cinematic background score — YouTube embeds play reliably
+  // inside the browser (audio-only CDNs were getting blocked by hotlink rules).
   const TRACKS = [
-    { label: "Cinematic Indian Theme", url: "https://www.bensound.com/bensound-music/bensound-india.mp3" },
-    { label: "Romantic Strings", url: "https://www.bensound.com/bensound-music/bensound-romantic.mp3" },
-    { label: "Sweet Love", url: "https://www.bensound.com/bensound-music/bensound-sweet.mp3" },
+    { label: "Inkem Inkem · Geetha Govindam", ytId: "qzZxbgxOgKM" },
+    { label: "Samajavaragamana · Ala Vaikunthapurramuloo", ytId: "hOYUmYi2nU0" },
+    { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "qOSnnyZNHb0" },
+    { label: "Nee Kallalona · Tholi Prema", ytId: "FNb_ZBSp8nM" },
+    { label: "Kanulu Kanulanu Dochaayante · Anaganaga O Dheerudu", ytId: "TBuMRcWfn0o" },
   ];
   const [trackIdx, setTrackIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  const t = TRACKS[trackIdx];
+  // autoplay=1 only works after a user click — we toggle the iframe key to (re)mount.
+  const [mountKey, setMountKey] = useState(0);
+  const start = (i: number) => {
+    setTrackIdx(i);
+    setPlaying(true);
+    setMountKey((k) => k + 1);
+  };
   const toggle = () => {
-    const a = audioRef.current;
-    if (!a) return;
-    if (a.paused) {
-      a.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-    } else {
-      a.pause();
+    if (playing) {
       setPlaying(false);
+    } else {
+      setPlaying(true);
+      setMountKey((k) => k + 1);
     }
   };
 
   return (
     <div className="mt-4 rounded-xl border border-white/10 bg-black/40 p-3">
       <p className="mb-2 text-center text-[10px] uppercase tracking-[0.3em] text-rose-200/70">
-        🎶 Background Score · Telugu / Cinematic Love
+        🎶 Background Score · Telugu Love · Cinematic
       </p>
-      <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
         <button
           onClick={toggle}
           className="rounded-full bg-amber-300 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-black hover:bg-amber-200"
         >
-          {playing ? "⏸ Pause Score" : "▶ Play Score"}
+          {playing ? "⏸ Pause Score" : "▶ Play Telugu Score"}
         </button>
-        {TRACKS.map((t, i) => (
+        {TRACKS.map((track, i) => (
           <button
             key={i}
-            onClick={() => {
-              setTrackIdx(i);
-              setTimeout(() => {
-                audioRef.current?.load();
-                audioRef.current?.play().then(() => setPlaying(true)).catch(() => undefined);
-              }, 50);
-            }}
-            className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] ${
+            onClick={() => start(i)}
+            className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.15em] ${
               i === trackIdx ? "bg-rose-300 text-black" : "border border-white/20 text-amber-100 hover:bg-white/10"
             }`}
           >
-            {t.label}
+            {track.label.split(" · ")[0]}
           </button>
         ))}
       </div>
-      <audio
-        ref={audioRef}
-        controls
-        loop
-        className="w-full"
-        src={TRACKS[trackIdx].url}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-      >
-        Your browser does not support audio playback.
-      </audio>
-      <p className="mt-1 text-center text-[10px] text-muted-foreground">
-        Tap ▶ Play Score — browsers block autoplay until you click. Switch tracks anytime.
+      {playing ? (
+        <div className="overflow-hidden rounded-lg border border-white/10">
+          <iframe
+            key={mountKey}
+            title={t.label}
+            src={`https://www.youtube.com/embed/${t.ytId}?autoplay=1&loop=1&playlist=${t.ytId}&rel=0&modestbranding=1`}
+            allow="autoplay; encrypted-media"
+            allowFullScreen
+            className="h-44 w-full md:h-56"
+          />
+        </div>
+      ) : (
+        <div className="rounded-lg border border-white/10 bg-black/50 p-4 text-center text-xs text-rose-100/70">
+          ▶ Tap above to play <span className="italic text-amber-200">{t.label}</span> as the trailer background score.
+        </div>
+      )}
+      <p className="mt-2 text-center text-[10px] text-muted-foreground">
+        Pick any track — Telugu love score plays softly while you watch the trailer.
       </p>
     </div>
   );
 }
+
 
 
 function FriendshipFrame() {
