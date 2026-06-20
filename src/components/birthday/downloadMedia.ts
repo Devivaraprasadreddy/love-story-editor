@@ -74,18 +74,23 @@ export const FRAME_PHOTOS = [
   { asset: misriSchoolChild, label: "School childhood memory" },
 ].map(({ asset, label }) => ({ src: asset.url, label }));
 
-export const TEASER_VIDEOS = [
-  ...NEW_REELS,
-  { asset: specialReel4, label: "Special reel" },
-  { asset: funnyReel2, label: "Funny reel short" },
-].map((entry) => "src" in entry ? entry : { src: entry.asset.url, label: entry.label });
+type MediaEntry = { src: string; label: string };
 
-export const TRAILER_VIDEOS = [
-  ...NEW_REELS,
-  { asset: funnyReel1, label: "Misri reel one" },
-  { asset: funnyReel3, label: "Misri reel three" },
-  { asset: specialReel4, label: "Special reel four" },
-].map((entry) => "src" in entry ? entry : { src: entry.asset.url, label: entry.label });
+const newReelEntries: MediaEntry[] = NEW_REELS;
+
+export const TEASER_VIDEOS: MediaEntry[] = [
+  ...newReelEntries,
+  { src: specialReel4.url, label: "Special reel" },
+  { src: funnyReel2.url, label: "Funny reel short" },
+];
+
+export const TRAILER_VIDEOS: MediaEntry[] = [
+  ...newReelEntries,
+  { src: funnyReel1.url, label: "Misri reel one" },
+  { src: funnyReel3.url, label: "Misri reel three" },
+  { src: specialReel4.url, label: "Special reel four" },
+];
+
 
 export const ABHISHEKAM_VIDEOS = [
   abhishekamNew1,
