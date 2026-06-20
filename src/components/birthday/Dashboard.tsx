@@ -1274,7 +1274,10 @@ function FriendshipFrame() {
             <Download className="h-4 w-4" /> Trailer video
           </button>
         </div>
+
+        <TeaserTrailerReel />
       </motion.div>
+
     </div>
   );
 }
