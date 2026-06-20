@@ -1160,7 +1160,88 @@ function Songs() {
   );
 }
 
+function TeaserTrailerReel() {
+  const slides = [
+    ...FRAME_PHOTOS.slice(0, 14).map((p) => ({ kind: "image" as const, src: p.src, label: p.label })),
+    ...TRAILER_VIDEOS.map((v) => ({ kind: "video" as const, src: v.src, label: v.label })),
+    ...TEASER_VIDEOS.map((v) => ({ kind: "video" as const, src: v.src, label: v.label })),
+  ];
+  const [index, setIndex] = useState(0);
+  const current = slides[index % slides.length];
+
+  useEffect(() => {
+    if (current?.kind === "video") return; // videos advance on ended
+    const t = setTimeout(() => setIndex((i) => (i + 1) % slides.length), 3500);
+    return () => clearTimeout(t);
+  }, [index, current?.kind, slides.length]);
+
+  return (
+    <div className="mt-6 rounded-2xl border border-amber-200/15 bg-black/40 p-4">
+      <p className="mb-3 text-center text-[11px] uppercase tracking-[0.3em] text-amber-200/80">
+        Teaser × Trailer reel · all photos &amp; reels
+      </p>
+      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
+        {current?.kind === "image" ? (
+          <img
+            key={current.src}
+            src={current.src}
+            alt={current.label}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <video
+            key={current?.src}
+            src={current?.src}
+            autoPlay
+            muted
+            playsInline
+            onEnded={() => setIndex((i) => (i + 1) % slides.length)}
+            className="h-full w-full object-contain"
+          />
+        )}
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 text-center">
+          <p className="text-xs text-rose-100/90">{current?.label}</p>
+          <p className="text-[10px] uppercase tracking-widest text-amber-200/70">
+            {(index % slides.length) + 1} / {slides.length}
+          </p>
+        </div>
+      </div>
+      <div className="mt-3 flex flex-col items-center gap-2">
+        <p className="text-center text-[11px] uppercase tracking-[0.25em] text-rose-200/70">
+          🎶 Background music — add your Telugu love song below
+        </p>
+        <audio
+          controls
+          loop
+          className="w-full"
+          src="https://cdn.pixabay.com/audio/2024/05/13/audio_4ada34091b.mp3"
+        >
+          Your browser does not support audio playback.
+        </audio>
+        <p className="text-center text-[10px] text-muted-foreground">
+          Tip: paste any Telugu love song mp3 URL into the audio src to swap the track.
+        </p>
+        <div className="mt-2 flex gap-2">
+          <button
+            onClick={() => setIndex((i) => (i - 1 + slides.length) % slides.length)}
+            className="rounded-full bg-white/10 px-4 py-1.5 text-xs hover:bg-white/20"
+          >
+            ‹ Prev
+          </button>
+          <button
+            onClick={() => setIndex((i) => (i + 1) % slides.length)}
+            className="rounded-full bg-white/10 px-4 py-1.5 text-xs hover:bg-white/20"
+          >
+            Next ›
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function FriendshipFrame() {
+
   // Cinematic film-poster style collage, using exact uploaded/current memories without mixing labels.
   const photos = FRAME_PHOTOS.slice(0, 14);
   const layout = [
