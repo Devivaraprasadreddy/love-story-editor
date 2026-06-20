@@ -55,24 +55,27 @@ export const NEW_REELS = [
 
 export const FRAME_PHOTOS = [
   ...NEW_PHOTOS,
-  { asset: uploadedOfficeMemory, label: "Office pink dress memory" },
-  { asset: uploadedFoodMemory, label: "Food moment memory" },
-  { asset: uploadedHomeMemory, label: "Home photo memory" },
-  { asset: misriPortrait, label: "Misri portrait" },
-  { asset: meMisri, label: "Me and Misri" },
-  { asset: misriMall, label: "Mall memory" },
-  { asset: misriChild, label: "Childhood memory" },
-  { asset: misriPpt1, label: "PPT memory 1" },
-  { asset: misriPpt2, label: "PPT memory 2" },
-  { asset: misriDeloitteLaugh, label: "Deloitte laugh" },
-  { asset: misriChicken, label: "Funny food memory" },
-  { asset: misriChanviSelfie, label: "Chanvi selfie" },
-  { asset: misriBabyLove, label: "Baby love memory" },
-  { asset: misriDeloitteDay1, label: "Deloitte day one" },
-  { asset: misriDscHostel, label: "DSC hostel memory" },
-  { asset: misriFestival, label: "Festival memory" },
-  { asset: misriSchoolChild, label: "School childhood memory" },
-].map(({ asset, label }) => ({ src: asset.url, label }));
+  ...[
+    { asset: uploadedOfficeMemory, label: "Office pink dress memory" },
+    { asset: uploadedFoodMemory, label: "Food moment memory" },
+    { asset: uploadedHomeMemory, label: "Home photo memory" },
+    { asset: misriPortrait, label: "Misri portrait" },
+    { asset: meMisri, label: "Me and Misri" },
+    { asset: misriMall, label: "Mall memory" },
+    { asset: misriChild, label: "Childhood memory" },
+    { asset: misriPpt1, label: "PPT memory 1" },
+    { asset: misriPpt2, label: "PPT memory 2" },
+    { asset: misriDeloitteLaugh, label: "Deloitte laugh" },
+    { asset: misriChicken, label: "Funny food memory" },
+    { asset: misriChanviSelfie, label: "Chanvi selfie" },
+    { asset: misriBabyLove, label: "Baby love memory" },
+    { asset: misriDeloitteDay1, label: "Deloitte day one" },
+    { asset: misriDscHostel, label: "DSC hostel memory" },
+    { asset: misriFestival, label: "Festival memory" },
+    { asset: misriSchoolChild, label: "School childhood memory" },
+  ].map(({ asset, label }) => ({ src: asset.url, label })),
+];
+
 
 type MediaEntry = { src: string; label: string };
 
