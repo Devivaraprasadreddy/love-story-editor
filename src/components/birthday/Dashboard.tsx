@@ -1377,23 +1377,82 @@ function TeaserTrailerReel() {
 
       <CinemaReel mode={mode} />
 
-      <div className="mt-4 rounded-xl border border-white/10 bg-black/40 p-3">
-        <p className="mb-2 text-center text-[10px] uppercase tracking-[0.3em] text-rose-200/70">
-          🎶 Background Score · Telugu Love
-        </p>
-        <audio
-          controls
-          loop
-          autoPlay
-          className="w-full"
-          src="https://cdn.pixabay.com/audio/2024/05/13/audio_4ada34091b.mp3"
+      <CinemaScore />
+    </div>
+  );
+}
+
+function CinemaScore() {
+  const TRACKS = [
+    { label: "Cinematic Indian Theme", url: "https://www.bensound.com/bensound-music/bensound-india.mp3" },
+    { label: "Romantic Strings", url: "https://www.bensound.com/bensound-music/bensound-romantic.mp3" },
+    { label: "Sweet Love", url: "https://www.bensound.com/bensound-music/bensound-sweet.mp3" },
+  ];
+  const [trackIdx, setTrackIdx] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const toggle = () => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (a.paused) {
+      a.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    } else {
+      a.pause();
+      setPlaying(false);
+    }
+  };
+
+  return (
+    <div className="mt-4 rounded-xl border border-white/10 bg-black/40 p-3">
+      <p className="mb-2 text-center text-[10px] uppercase tracking-[0.3em] text-rose-200/70">
+        🎶 Background Score · Telugu / Cinematic Love
+      </p>
+      <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
+        <button
+          onClick={toggle}
+          className="rounded-full bg-amber-300 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-black hover:bg-amber-200"
         >
-          Your browser does not support audio playback.
-        </audio>
-        <p className="mt-1 text-center text-[10px] text-muted-foreground">
-          Tip: paste any Telugu love-song mp3 URL into the audio src to swap the score.
-        </p>
+          {playing ? "⏸ Pause Score" : "▶ Play Score"}
+        </button>
+        {TRACKS.map((t, i) => (
+          <button
+            key={i}
+            onClick={() => {
+              setTrackIdx(i);
+              setTimeout(() => {
+                audioRef.current?.load();
+                audioRef.current?.play().then(() => setPlaying(true)).catch(() => undefined);
+              }, 50);
+            }}
+            className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] ${
+              i === trackIdx ? "bg-rose-300 text-black" : "border border-white/20 text-amber-100 hover:bg-white/10"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
+      <audio
+        ref={audioRef}
+        controls
+        loop
+        className="w-full"
+        src={TRACKS[trackIdx].url}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      >
+        Your browser does not support audio playback.
+      </audio>
+      <p className="mt-1 text-center text-[10px] text-muted-foreground">
+        Tap ▶ Play Score — browsers block autoplay until you click. Switch tracks anytime.
+      </p>
+    </div>
+  );
+}
+
+function FilmGrainOverlayPlaceholder() {
+  return null;
     </div>
   );
 }
