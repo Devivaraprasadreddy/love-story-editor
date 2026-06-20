@@ -56,6 +56,13 @@ import misriVideo1 from "@/assets/misri_video1.mov.asset.json";
 import misriVideo2 from "@/assets/misri_video2.mov.asset.json";
 import misriVideo3 from "@/assets/misri_video3.mov.asset.json";
 import misriSchoolChild from "@/assets/misri_school_child.png.asset.json";
+import newPhoto1Chicken from "@/assets/new_photo_1_chicken.jpg.asset.json";
+import newPhoto2ChanviReel from "@/assets/new_photo_2_chanvi_reel.mov.asset.json";
+import newPhoto3Classroom from "@/assets/new_photo_3_classroom.mov.asset.json";
+import newPhoto4ChanviMisritha from "@/assets/new_photo_4_chanvi_misritha.mov.asset.json";
+import newPhoto5Deloitte from "@/assets/new_photo_5_deloitte.jpg.asset.json";
+import newPhoto6Diet from "@/assets/new_photo_6_diet.jpg.asset.json";
+import newPhoto7NewYear from "@/assets/new_photo_7_newyear.mp4.asset.json";
 
 const NAV = [
   { id: "home", label: "Home" },
