@@ -19,17 +19,42 @@ import funnyReel1 from "@/assets/misri_funny_reel_1.mov.asset.json";
 import funnyReel2 from "@/assets/misri_funny_reel_2.mov.asset.json";
 import funnyReel3 from "@/assets/misri_funny_reel_3.mov.asset.json";
 import specialReel4 from "@/assets/misri_special_reel_4.mp4.asset.json";
-import abhishekam37 from "@/assets/abhishekam_uploaded_37.mp4.asset.json";
-import abhishekam38 from "@/assets/abhishekam_uploaded_38.mp4.asset.json";
-import abhishekam41 from "@/assets/abhishekam_uploaded_41.mp4.asset.json";
-import abhishekam42 from "@/assets/abhishekam_uploaded_42.mp4.asset.json";
-import abhishekam43 from "@/assets/abhishekam_uploaded_43.mp4.asset.json";
-import abhishekam44 from "@/assets/abhishekam_uploaded_44.mp4.asset.json";
-import abhishekam45 from "@/assets/abhishekam_uploaded_45.mp4.asset.json";
+import abhishekamNew1 from "@/assets/abhishekam_new_1.mp4.asset.json";
+import abhishekamNew2 from "@/assets/abhishekam_new_2.mp4.asset.json";
+import abhishekamNew3 from "@/assets/abhishekam_new_3.mp4.asset.json";
+import abhishekamNew4 from "@/assets/abhishekam_new_4.mp4.asset.json";
+import abhishekamNew5 from "@/assets/abhishekam_new_5.mp4.asset.json";
+import abhishekamNew6 from "@/assets/abhishekam_new_6.mp4.asset.json";
+import abhishekamNew7 from "@/assets/abhishekam_new_7.mp4.asset.json";
+import newPhotoChicken from "@/assets/new_photo_1_chicken.jpg.asset.json";
+import newPhotoChanviReel from "@/assets/new_photo_2_chanvi_reel.mov.asset.json";
+import newPhotoClassroom from "@/assets/new_photo_3_classroom.mov.asset.json";
+import newPhotoChanviMisritha from "@/assets/new_photo_4_chanvi_misritha.mov.asset.json";
+import newPhotoDeloitte from "@/assets/new_photo_5_deloitte.jpg.asset.json";
+import newPhotoDiet from "@/assets/new_photo_6_diet.jpg.asset.json";
+import newPhotoNewYear from "@/assets/new_photo_7_newyear.mp4.asset.json";
 
 const REDDY_EMAIL = "devivaraprasadreddyk@gmail.com";
 
+// The 7 latest uploads, in the order Misri shared them.
+// Photo slots (chicken eat, Deloitte office, DIET Rajahmundry) render as images.
+// Reel slots (Chanvi reel, classroom video, Chanvi loves Misritha, New Year reel)
+// render as videos in the Special Moments gallery and the teaser/trailer reel.
+export const NEW_PHOTOS = [
+  { asset: newPhotoChicken, label: "1 · Chicken eat day 🍗" },
+  { asset: newPhotoDeloitte, label: "5 · Deloitte office 💼" },
+  { asset: newPhotoDiet, label: "6 · DIET, Rajahmundry 🎓" },
+].map(({ asset, label }) => ({ src: asset.url, label }));
+
+export const NEW_REELS = [
+  { asset: newPhotoChanviReel, label: "2 · Reel with Chanvi 🎬" },
+  { asset: newPhotoClassroom, label: "3 · Classroom video 🏫" },
+  { asset: newPhotoChanviMisritha, label: "4 · Chanvi loves Misritha 💞" },
+  { asset: newPhotoNewYear, label: "7 · New Year reel 🎆" },
+].map(({ asset, label }) => ({ src: asset.url, label }));
+
 export const FRAME_PHOTOS = [
+  ...NEW_PHOTOS,
   { asset: uploadedOfficeMemory, label: "Office pink dress memory" },
   { asset: uploadedFoodMemory, label: "Food moment memory" },
   { asset: uploadedHomeMemory, label: "Home photo memory" },
@@ -50,25 +75,28 @@ export const FRAME_PHOTOS = [
 ].map(({ asset, label }) => ({ src: asset.url, label }));
 
 export const TEASER_VIDEOS = [
+  ...NEW_REELS,
   { asset: specialReel4, label: "Special reel" },
   { asset: funnyReel2, label: "Funny reel short" },
-].map(({ asset, label }) => ({ src: asset.url, label }));
+].map((entry) => "src" in entry ? entry : { src: entry.asset.url, label: entry.label });
 
 export const TRAILER_VIDEOS = [
+  ...NEW_REELS,
   { asset: funnyReel1, label: "Misri reel one" },
   { asset: funnyReel3, label: "Misri reel three" },
   { asset: specialReel4, label: "Special reel four" },
-].map(({ asset, label }) => ({ src: asset.url, label }));
+].map((entry) => "src" in entry ? entry : { src: entry.asset.url, label: entry.label });
 
 export const ABHISHEKAM_VIDEOS = [
-  abhishekam37,
-  abhishekam38,
-  abhishekam41,
-  abhishekam42,
-  abhishekam43,
-  abhishekam44,
-  abhishekam45,
+  abhishekamNew1,
+  abhishekamNew2,
+  abhishekamNew3,
+  abhishekamNew4,
+  abhishekamNew5,
+  abhishekamNew6,
+  abhishekamNew7,
 ].map((asset, index) => ({ src: asset.url, label: `Abhishekam clip ${index + 1}` }));
+
 
 function downloadBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
