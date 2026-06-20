@@ -2506,6 +2506,16 @@ const REAL_PHOTOS: { src: string; caption: string; note: string }[] = [
   },
 ];
 
+const NEW_HIGHLIGHTS: { kind: "image" | "video"; src: string; eyebrow: string; title: string; caption: string }[] = [
+  { kind: "image", src: newPhoto1Chicken.url, eyebrow: "Photo 1 · At the function", title: "Misri eating chicken 😋🍗", caption: "Aa chinna bite, aa cute focus — naa Misri ki appetite kuda divine ga untundhi." },
+  { kind: "video", src: newPhoto2ChanviReel.url, eyebrow: "Photo 2 · Reel with Chanvi", title: "Chanvi & Misri — best-friend reel 🎬🤍", caption: "Aa giggles, aa sync — chusthe enni saarlu chusina inkokasari chudali anipistundhi." },
+  { kind: "video", src: newPhoto3Classroom.url, eyebrow: "Photo 3 · Captured by her", title: "Her classroom · the video she shot 🎥📚", caption: "Nuvvu nee classroom ni capture chesina aa frame — naaku nee world ni chupinchina mokka window." },
+  { kind: "video", src: newPhoto4ChanviMisritha.url, eyebrow: "Photo 4 · Cousin love", title: "How Chanvi loves Misritha 👯‍♀️💞", caption: "Cousin kaadu, soul-sister. Ee bond chuste love anedhi inka pure ga undhi anipistundhi." },
+  { kind: "image", src: newPhoto5Deloitte.url, eyebrow: "Photo 5 · Deloitte office", title: "Her Deloitte office day 💼✨", caption: "Nee dream office lo nuvvu — aa frame chustunna prati saari, naa heart silent ga proud feel avtundhi." },
+  { kind: "image", src: newPhoto6Diet.url, eyebrow: "Photo 6 · DIET Rajahmundry", title: "DIET · Rajahmundry days 📖🏫", caption: "Nuvvu fight chesina aa rojulu — ee gadi gadiloo nee hard work, nee patience daagi undi." },
+  { kind: "video", src: newPhoto7NewYear.url, eyebrow: "Photo 7 · New Year reel", title: "Her New Year reel 🎆💫", caption: "Color, smile, vibe — antha okate frame lo. Replay this and tell me you don't smile." },
+];
+
 function RealMemories() {
   const [active, setActive] = useState<number | null>(null);
   return (
@@ -2513,6 +2523,31 @@ function RealMemories() {
       <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground md:text-base">
         Real moments. Real photos. Real proof that you walked through my life.
       </p>
+
+      <div className="mb-10 grid gap-4 md:grid-cols-2">
+        {NEW_HIGHLIGHTS.map((h, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.05 }}
+            className="glass overflow-hidden rounded-2xl shadow-glow"
+          >
+            <div className="border-b border-white/10 px-4 py-2 text-center">
+              <p className="text-[10px] uppercase tracking-[0.3em] text-primary">{h.eyebrow}</p>
+              <h4 className="mt-1 font-serif text-base text-gradient-gold md:text-lg">{h.title}</h4>
+            </div>
+            {h.kind === "image" ? (
+              <img src={h.src} alt={h.title} loading="lazy" className="aspect-video w-full bg-black object-cover" />
+            ) : (
+              <video src={h.src} controls playsInline preload="metadata" className="aspect-video w-full bg-black" />
+            )}
+            <p className="px-4 py-3 text-center text-xs italic text-rose-300/90 md:text-sm">{h.caption}</p>
+          </motion.div>
+        ))}
+      </div>
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
