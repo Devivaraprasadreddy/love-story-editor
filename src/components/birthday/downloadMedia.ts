@@ -49,9 +49,6 @@ export const NEW_REELS = [
 export const FRAME_PHOTOS = [
   ...NEW_PHOTOS,
   ...[
-    { asset: uploadedOfficeMemory, label: "Office pink dress memory" },
-    { asset: uploadedFoodMemory, label: "Food moment memory" },
-    { asset: uploadedHomeMemory, label: "Home photo memory" },
     { asset: misriPortrait, label: "Misri portrait" },
     { asset: meMisri, label: "Me and Misri" },
     { asset: misriMall, label: "Mall memory" },
@@ -76,16 +73,13 @@ const newReelEntries: MediaEntry[] = NEW_REELS;
 
 export const TEASER_VIDEOS: MediaEntry[] = [
   ...newReelEntries,
-  { src: specialReel4.url, label: "Special reel" },
-  { src: funnyReel2.url, label: "Funny reel short" },
 ];
 
 export const TRAILER_VIDEOS: MediaEntry[] = [
   ...newReelEntries,
-  { src: funnyReel1.url, label: "Misri reel one" },
-  { src: funnyReel3.url, label: "Misri reel three" },
-  { src: specialReel4.url, label: "Special reel four" },
 ];
+
+
 
 
 export const ABHISHEKAM_VIDEOS = [
