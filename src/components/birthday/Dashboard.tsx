@@ -3725,6 +3725,14 @@ export function Dashboard() {
         <SurpriseReveal />
       </Section>
 
+      <Section id="bdayframe" eyebrow="July 4 · Locked surprise 🎂" title="Birthday Photo Frame · For My Misri ✨">
+        <BirthdayPhotoFrame />
+      </Section>
+
+      <Section id="foreverlove" eyebrow="From the deepest place in me" title="I Love You Forever, Misri 💞">
+        <ForeverConfession />
+      </Section>
+
       <Section id="friendshipframe" eyebrow="Download memory" title="3D Chamki Friendship Frame ✨">
         <FriendshipFrame />
       </Section>
