@@ -2695,11 +2695,21 @@ function RealMemories() {
               onClick={(e) => e.stopPropagation()}
               className="glass relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl p-4 shadow-glow"
             >
-              <img
-                src={REAL_PHOTOS[active].src}
-                alt={REAL_PHOTOS[active].caption}
-                className="max-h-[60vh] w-full rounded-2xl object-contain"
-              />
+              {REAL_PHOTOS[active].kind === "video" ? (
+                <video
+                  src={REAL_PHOTOS[active].src}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="max-h-[60vh] w-full rounded-2xl bg-black object-contain"
+                />
+              ) : (
+                <img
+                  src={REAL_PHOTOS[active].src}
+                  alt={REAL_PHOTOS[active].caption}
+                  className="max-h-[60vh] w-full rounded-2xl object-contain"
+                />
+              )}
               <div className="mt-4 px-2">
                 <p className="text-xs uppercase tracking-widest text-primary">
                   {REAL_PHOTOS[active].caption}
