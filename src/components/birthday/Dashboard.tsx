@@ -2578,6 +2578,11 @@ const NEW_HIGHLIGHTS: { kind: "image" | "video"; src: string; eyebrow: string; t
   { kind: "image", src: newPhoto5Deloitte.url, eyebrow: "Photo 5 · Deloitte office", title: "Her Deloitte office day 💼✨", caption: "Nee dream office lo nuvvu — aa frame chustunna prati saari, naa heart silent ga proud feel avtundhi." },
   { kind: "image", src: newPhoto6Diet.url, eyebrow: "Photo 6 · DIET Rajahmundry", title: "DIET · Rajahmundry days 📖🏫", caption: "Nuvvu fight chesina aa rojulu — ee gadi gadiloo nee hard work, nee patience daagi undi." },
   { kind: "video", src: newPhoto7NewYear.url, eyebrow: "Photo 7 · New Year reel", title: "Her New Year reel 🎆💫", caption: "Color, smile, vibe — antha okate frame lo. Replay this and tell me you don't smile." },
+  { kind: "image", src: meMisri.url, eyebrow: "Bonus · Us together", title: "Me & Misri — one frame 🤍", caption: "Same air, same smile, same heartbeat. Idhe naa favourite frame in the whole world." },
+  { kind: "video", src: misriVideo1.url, eyebrow: "Little moment · 1", title: "Her tiny clip · 1 🎥", caption: "Chinna chinna clips — kani lopala manaa entire prema undi." },
+  { kind: "video", src: misriVideo2.url, eyebrow: "Little moment · 2", title: "She captured my walking style 🚶‍♂️", caption: "Classroom lo silent ga nuvvu naa walking record chesav — adi naa life lo biggest compliment." },
+  { kind: "video", src: misriVideo3.url, eyebrow: "Little moment · 3", title: "Her tiny clip · 3 🎥", caption: "Replay these — and feel what I feel every single day." },
+  { kind: "video", src: misriWalkingClassroom.url, eyebrow: "Bonus · classroom walk", title: "Her classroom walk clip 🎥📚", caption: "Aa silent capture — naa heart full ga nimputundi prati saari." },
 ];
 
 function RealMemories() {
