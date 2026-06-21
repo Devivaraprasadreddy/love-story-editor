@@ -3237,7 +3237,7 @@ function ForeverConfession() {
   );
 }
 
-
+function MoreVideos() {
   const vids = [
     { src: misriVideo2.url, title: "She captured my walking style 🚶‍♂️🎥", note: "Classroom lo silent ga nuvvu naa walking record chesav. Adhi naa life lo biggest compliment." },
     { src: newPhoto7NewYear.url, title: "Her New Year reel 🎆✨", note: "Colors, smile, vibe — antha lo full year ki saripoye energy undi. Replay this and tell me you don't smile. 🤍" },
