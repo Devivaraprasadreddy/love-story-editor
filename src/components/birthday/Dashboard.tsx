@@ -3001,7 +3001,243 @@ function MyHeartSide() {
   );
 }
 
-function MoreVideos() {
+function BirthdayPhotoFrame() {
+  const [opened, setOpened] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  const PHOTOS = [
+    meMisri.url,
+    misriPortrait.url,
+    misriChanviSelfie.url,
+    misriBabyLove.url,
+    misriChicken.url,
+    misriDeloitteLaugh.url,
+    misriFestival.url,
+    misriChild.url,
+    misriSchoolChild.url,
+  ];
+
+  const handleDownload = async () => {
+    try {
+      const html2canvas = (await import("html2canvas")).default;
+      if (!frameRef.current) return;
+      const canvas = await html2canvas(frameRef.current, { backgroundColor: null, scale: 2, useCORS: true });
+      const link = document.createElement("a");
+      link.download = "misri-birthday-frame-july-4.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    } catch {
+      window.print();
+    }
+  };
+
+  if (!opened) {
+    return (
+      <div className="mx-auto max-w-2xl text-center">
+        <motion.div
+          initial={{ scale: 0.9, opacity: 0 }}
+          whileInView={{ scale: 1, opacity: 1 }}
+          viewport={{ once: true }}
+          className="glass relative overflow-hidden rounded-3xl border border-amber-200/30 p-10 shadow-glow"
+          style={{
+            background:
+              "radial-gradient(ellipse at 30% 20%, rgba(244,114,182,0.22), transparent 60%), radial-gradient(ellipse at 70% 80%, rgba(251,191,36,0.18), transparent 60%), linear-gradient(135deg, #1a0b1a, #2b0f24 45%, #120712)",
+          }}
+        >
+          {Array.from({ length: 30 }).map((_, i) => (
+            <span
+              key={i}
+              className="absolute rounded-full"
+              style={{
+                left: `${(i * 31) % 100}%`,
+                top: `${(i * 47) % 100}%`,
+                width: 3 + (i % 3),
+                height: 3 + (i % 3),
+                background: i % 2 ? "#fde68a" : "#fda4af",
+                boxShadow: "0 0 14px currentColor",
+                color: i % 2 ? "#fde68a" : "#fda4af",
+                opacity: 0.6,
+                animation: `sparkle ${1.2 + (i % 5) * 0.3}s ease-in-out ${i * 0.05}s infinite`,
+              }}
+            />
+          ))}
+          <Gift className="mx-auto h-16 w-16 text-amber-200" />
+          <h3 className="mt-4 font-serif text-3xl text-gradient-gold">Surprise Photo Frame 🎁</h3>
+          <p className="mt-3 text-sm text-rose-200/90 md:text-base">
+            A handcrafted birthday photo frame is hidden inside. Tap below to unwrap it — sparkles, your photos, my words, all in one frame for July 4. 🎂✨
+          </p>
+          <button
+            onClick={() => setOpened(true)}
+            className="mt-6 inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-black shadow-glow transition hover:scale-105"
+            style={{ background: "var(--gradient-gold)" }}
+          >
+            <Sparkles className="h-4 w-4" /> Open My Surprise Frame
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <motion.div
+        ref={frameRef}
+        initial={{ opacity: 0, scale: 0.92 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.8 }}
+        className="relative overflow-hidden rounded-[2rem] border-4 border-double border-amber-300/60 p-6 shadow-glow"
+        style={{
+          background:
+            "radial-gradient(ellipse at 20% 10%, rgba(244,114,182,0.28), transparent 55%), radial-gradient(ellipse at 80% 90%, rgba(251,191,36,0.22), transparent 55%), linear-gradient(160deg, #2a0a1c, #1a0613 50%, #0a0410)",
+        }}
+      >
+        {Array.from({ length: 80 }).map((_, i) => (
+          <span
+            key={i}
+            className="pointer-events-none absolute rounded-full"
+            style={{
+              left: `${(i * 37) % 100}%`,
+              top: `${(i * 53) % 100}%`,
+              width: 2 + (i % 4),
+              height: 2 + (i % 4),
+              background: i % 3 === 0 ? "#fde68a" : i % 3 === 1 ? "#fda4af" : "#fff",
+              boxShadow: "0 0 12px currentColor",
+              color: i % 3 === 0 ? "#fde68a" : i % 3 === 1 ? "#fda4af" : "#fff",
+              opacity: 0.6 + (i % 4) * 0.1,
+              animation: `sparkle ${1 + (i % 5) * 0.3}s ease-in-out ${i * 0.04}s infinite`,
+            }}
+          />
+        ))}
+
+        <div className="relative z-10 text-center">
+          <p className="text-xs uppercase tracking-[0.4em] text-amber-200/90">January 2024 — and every year after</p>
+          <h3 className="mt-2 font-serif text-3xl font-bold text-gradient-gold md:text-5xl">
+            Happy Birthday, Misri 🎂
+          </h3>
+          <div className="mx-auto mt-3 inline-block rounded-full border border-amber-300/50 bg-amber-300/10 px-5 py-1.5 text-sm font-semibold text-amber-100">
+            ⭐ July 4 · Her Day ⭐
+          </div>
+        </div>
+
+        <div className="relative z-10 mt-6 grid grid-cols-3 gap-3">
+          {PHOTOS.map((src, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, scale: 0.7, rotate: i % 2 ? 5 : -5 }}
+              animate={{ opacity: 1, scale: 1, rotate: i % 2 ? 3 : -3 }}
+              transition={{ delay: i * 0.08, type: "spring", stiffness: 120 }}
+              className="overflow-hidden rounded-lg bg-amber-50 p-1.5 shadow-2xl"
+            >
+              <img
+                src={src}
+                alt={`Misri memory ${i + 1}`}
+                crossOrigin="anonymous"
+                className="aspect-square w-full rounded object-cover"
+              />
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="relative z-10 mt-6 rounded-2xl border border-amber-200/30 bg-black/40 p-5 text-center">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-rose-200/80">From Reddy · her boyfriend 💞</p>
+          <p className="mt-2 font-serif text-base italic text-amber-100 md:text-lg">
+            "Naa life lo prati birthday cake meeda nee peru raasi, prati candle blow chesinappudu nee kosame wish chesta. You're my forever wish, Misri. 🤍🎂"
+          </p>
+          <p className="mt-3 font-serif text-sm text-rose-200/90">
+            ❤ Happy Birthday to my dear Misri — may God grant you a long life, success, and all the happiness you deserve. ❤
+          </p>
+        </div>
+      </motion.div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <button
+          onClick={handleDownload}
+          className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-black shadow-glow transition hover:scale-105"
+          style={{ background: "var(--gradient-gold)" }}
+        >
+          <Download className="h-4 w-4" /> Download Frame
+        </button>
+        <button
+          onClick={() => setOpened(false)}
+          className="rounded-full bg-white/10 px-5 py-3 text-xs text-amber-100 hover:bg-white/20"
+        >
+          Close Surprise
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ForeverConfession() {
+  const [revealed, setRevealed] = useState(false);
+  return (
+    <div className="mx-auto max-w-2xl text-center">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="glass relative overflow-hidden rounded-3xl border border-rose-300/30 p-8 shadow-glow md:p-12"
+        style={{
+          background:
+            "radial-gradient(ellipse at top, rgba(244,114,182,0.18), transparent 60%), linear-gradient(160deg, #1a0613, #0a0410)",
+        }}
+      >
+        <Heart className="mx-auto h-14 w-14 animate-pulse text-rose-400" />
+        <p className="mt-4 text-[10px] uppercase tracking-[0.5em] text-amber-200/80">My emotional confession</p>
+        <h3 className="mt-3 font-serif text-3xl text-gradient-gold md:text-5xl">
+          I Love You Forever, Misri 💞
+        </h3>
+
+        {!revealed ? (
+          <button
+            onClick={() => {
+              setRevealed(true);
+              confetti({
+                particleCount: 200,
+                spread: 110,
+                origin: { y: 0.55 },
+                colors: ["#ff7aa2", "#ffd1dc", "#f5c97a", "#ffffff"],
+                shapes: ["heart" as never, "circle"],
+              });
+            }}
+            className="mt-7 inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-black shadow-glow transition hover:scale-105"
+            style={{ background: "var(--gradient-gold)" }}
+          >
+            <HandHeart className="h-4 w-4" /> Read My Heart
+          </button>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+            className="mt-6 space-y-4 text-left"
+          >
+            <p className="font-serif text-base leading-relaxed text-rose-100/95 md:text-lg">
+              Misri, naa life lo nuvvu raaka mundu nenu okka manishini. Nuvvu vachina taruvatha nenu okka prema ni.
+              Naa breaths, naa silence, naa prayers — anni nee chuttu tirugutunnai.
+            </p>
+            <p className="font-serif text-base leading-relaxed text-rose-100/95 md:text-lg">
+              Nuvvu present unna, lekapothey kuda — nenu rojuki vandasari nee gurinchi alochistha. Naa devudini
+              adigedhi okate — "ee janma lone kaadu, prati janmalo Misri ne naaku ivvu" ani.
+            </p>
+            <p className="font-serif text-base leading-relaxed text-rose-100/95 md:text-lg">
+              Naa mistakes inni unnayi. Naa words sometimes ninnu hurt chesi unundochu. Kani naa intentions, naa
+              love, naa care — anni okate truth: <span className="text-amber-200">nuvvu naa whole world.</span>
+            </p>
+            <div className="rounded-2xl border border-amber-300/30 bg-amber-300/5 p-5 text-center">
+              <p className="font-serif text-xl italic text-gradient-gold md:text-2xl">
+                "I love you forever, Misri. Ee janmalo nee Reddy ga, prati janmalo nee Reddy ga." 💞🤍
+              </p>
+              <p className="mt-3 text-xs uppercase tracking-[0.3em] text-rose-200/80">— Reddy, only yours</p>
+            </div>
+          </motion.div>
+        )}
+      </motion.div>
+    </div>
+  );
+}
+
+
   const vids = [
     { src: misriVideo2.url, title: "She captured my walking style 🚶‍♂️🎥", note: "Classroom lo silent ga nuvvu naa walking record chesav. Adhi naa life lo biggest compliment." },
     { src: newPhoto7NewYear.url, title: "Her New Year reel 🎆✨", note: "Colors, smile, vibe — antha lo full year ki saripoye energy undi. Replay this and tell me you don't smile. 🤍" },
