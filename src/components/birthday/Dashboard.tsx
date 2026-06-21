@@ -2481,11 +2481,12 @@ function NavBar() {
   return _NavBarInnerImpl();
 }
 
-const REAL_PHOTOS: { src: string; caption: string; note: string }[] = [
+const REAL_PHOTOS: { src: string; caption: string; note: string; kind?: "image" | "video" }[] = [
   {
-    src: meMisri.url,
-    caption: "Me & Misri — captured together 🤍",
-    note: "Someone clicked this for us, and I'm so glad they did. Same frame, same air, same heartbeat — this is what 'us' looks like.",
+    src: classroomVideo.url,
+    kind: "video",
+    caption: "Me & Misri — captured together 🎥🤍",
+    note: "Aa classroom lo nuvvu silent ga naa kosam teesina ee clip — naa life lo most precious capture. Same frame, same air, same heartbeat — idhe 'us' antey.",
   },
   {
     src: misriSchoolChild.url,
