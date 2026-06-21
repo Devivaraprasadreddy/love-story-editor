@@ -2649,13 +2649,27 @@ function RealMemories() {
             onClick={() => setActive(i)}
             className="glass group relative overflow-hidden rounded-2xl text-left"
           >
-            <div className="aspect-square overflow-hidden">
-              <img
-                src={p.src}
-                alt={p.caption}
-                loading="lazy"
-                className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
-              />
+            <div className="relative aspect-square overflow-hidden">
+              {p.kind === "video" ? (
+                <video
+                  src={p.src}
+                  muted
+                  loop
+                  playsInline
+                  autoPlay
+                  className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                />
+              ) : (
+                <img
+                  src={p.src}
+                  alt={p.caption}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                />
+              )}
+              {p.kind === "video" && (
+                <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] uppercase tracking-widest text-amber-200">▶ Video</span>
+              )}
             </div>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3">
               <p className="font-serif text-sm font-semibold text-white">
