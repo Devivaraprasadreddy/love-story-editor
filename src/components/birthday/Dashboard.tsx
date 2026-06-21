@@ -88,6 +88,8 @@ const NAV = [
   { id: "promises", label: "My Promises" },
   { id: "proposal", label: "Will You Marry Me" },
   { id: "surprise", label: "🎁 Surprise · July 4" },
+  { id: "bdayframe", label: "🎂 Birthday Photo Frame · July 4" },
+  { id: "foreverlove", label: "💞 I Love You Forever Misri" },
   { id: "friendshipframe", label: "3D Friendship Frame" },
   { id: "songs", label: "Our Songs" },
   { id: "dedicate", label: "Songs I Dedicate" },
@@ -106,7 +108,7 @@ const NAV_GROUPS: { label: string; items: string[] }[] = [
   { label: "💔 My Heart", items: ["plea", "myheart", "sorry", "confession", "promises", "loveletter"] },
   { label: "🎁 Gifts & Moments", items: ["teddy", "bdaytshirt", "memories", "videos", "wishes", "gift", "friendshipframe"] },
   { label: "🎶 Music", items: ["songs", "dedicate"] },
-  { label: "💍 Forever", items: ["proposal", "surprise", "pact", "future", "guestbook", "contact"] },
+  { label: "💍 Forever", items: ["proposal", "surprise", "bdayframe", "foreverlove", "pact", "future", "guestbook", "contact"] },
 ];
 
 const STORY = [
@@ -1383,10 +1385,10 @@ function TeaserTrailerReel() {
 }
 
 function CinemaScore() {
-  // Telugu love / cinematic background score — YouTube embeds play reliably
-  // inside the browser (audio-only CDNs were getting blocked by hotlink rules).
+  // Telugu love / cinematic background score — YouTube embed plays reliably as
+  // hidden audio in modern browsers once the user clicks once.
   const TRACKS = [
-    { label: "Inkem Inkem · Geetha Govindam", ytId: "qzZxbgxOgKM" },
+    { label: "Inkem Inkem Kaavaale · Geetha Govindam", ytId: "qzZxbgxOgKM" },
     { label: "Samajavaragamana · Ala Vaikunthapurramuloo", ytId: "hOYUmYi2nU0" },
     { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "qOSnnyZNHb0" },
     { label: "Nee Kallalona · Tholi Prema", ytId: "FNb_ZBSp8nM" },
@@ -1394,10 +1396,9 @@ function CinemaScore() {
   ];
   const [trackIdx, setTrackIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [mountKey, setMountKey] = useState(0);
 
   const t = TRACKS[trackIdx];
-  // autoplay=1 only works after a user click — we toggle the iframe key to (re)mount.
-  const [mountKey, setMountKey] = useState(0);
   const start = (i: number) => {
     setTrackIdx(i);
     setPlaying(true);
@@ -1413,48 +1414,61 @@ function CinemaScore() {
   };
 
   return (
-    <div className="mt-4 rounded-xl border border-white/10 bg-black/40 p-3">
-      <p className="mb-2 text-center text-[10px] uppercase tracking-[0.3em] text-rose-200/70">
-        🎶 Background Score · Telugu Love · Cinematic
-      </p>
+    <div className="mt-4 overflow-hidden rounded-2xl border border-amber-200/30 bg-gradient-to-br from-[#1a0613] via-[#2a0a1c] to-[#0a0410] p-4 shadow-glow">
+      <div className="mb-3 flex flex-col items-center gap-2">
+        <p className="text-[10px] uppercase tracking-[0.4em] text-amber-200/80">
+          🎶 Cinematic Background Score
+        </p>
+        <p className="font-serif text-sm italic text-rose-200/90">
+          Telugu love · plays softly while the trailer rolls
+        </p>
+      </div>
       <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
         <button
           onClick={toggle}
-          className="rounded-full bg-amber-300 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-black hover:bg-amber-200"
+          className="rounded-full px-6 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-black shadow-glow transition hover:scale-105"
+          style={{ background: "var(--gradient-gold)" }}
         >
-          {playing ? "⏸ Pause Score" : "▶ Play Telugu Score"}
+          {playing ? "⏸  Pause Score" : "▶  Play Cinematic Score"}
         </button>
         {TRACKS.map((track, i) => (
           <button
             key={i}
             onClick={() => start(i)}
-            className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.15em] ${
-              i === trackIdx ? "bg-rose-300 text-black" : "border border-white/20 text-amber-100 hover:bg-white/10"
+            className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.15em] transition ${
+              i === trackIdx ? "bg-rose-300 text-black" : "border border-amber-200/30 text-amber-100 hover:bg-white/10"
             }`}
           >
             {track.label.split(" · ")[0]}
           </button>
         ))}
       </div>
-      {playing ? (
-        <div className="overflow-hidden rounded-lg border border-white/10">
+      {!playing && (
+        <div className="rounded-lg border border-amber-200/20 bg-black/40 p-4 text-center text-xs text-rose-100/80">
+          🎬 Tap <span className="font-semibold text-amber-200">▶ Play Cinematic Score</span> and let
+          <span className="italic text-amber-200"> {t.label}</span> play in the background while the trailer rolls.
+        </div>
+      )}
+      {/* Hidden audio iframe — height kept small to act as background audio */}
+      <div
+        className={`mt-3 overflow-hidden rounded-lg border border-white/10 transition-all ${playing ? "h-24 opacity-90" : "h-0 opacity-0"}`}
+        aria-hidden={!playing}
+      >
+        {playing && (
           <iframe
             key={mountKey}
             title={t.label}
-            src={`https://www.youtube.com/embed/${t.ytId}?autoplay=1&loop=1&playlist=${t.ytId}&rel=0&modestbranding=1`}
+            src={`https://www.youtube.com/embed/${t.ytId}?autoplay=1&loop=1&playlist=${t.ytId}&rel=0&modestbranding=1&controls=1`}
             allow="autoplay; encrypted-media"
-            allowFullScreen
-            className="h-44 w-full md:h-56"
+            className="h-full w-full"
           />
-        </div>
-      ) : (
-        <div className="rounded-lg border border-white/10 bg-black/50 p-4 text-center text-xs text-rose-100/70">
-          ▶ Tap above to play <span className="italic text-amber-200">{t.label}</span> as the trailer background score.
-        </div>
+        )}
+      </div>
+      {playing && (
+        <p className="mt-2 text-center text-[10px] text-amber-200/70">
+          🎵 Now playing · <span className="italic">{t.label}</span>
+        </p>
       )}
-      <p className="mt-2 text-center text-[10px] text-muted-foreground">
-        Pick any track — Telugu love score plays softly while you watch the trailer.
-      </p>
     </div>
   );
 }
@@ -2481,11 +2495,12 @@ function NavBar() {
   return _NavBarInnerImpl();
 }
 
-const REAL_PHOTOS: { src: string; caption: string; note: string }[] = [
+const REAL_PHOTOS: { src: string; caption: string; note: string; kind?: "image" | "video" }[] = [
   {
-    src: meMisri.url,
-    caption: "Me & Misri — captured together 🤍",
-    note: "Someone clicked this for us, and I'm so glad they did. Same frame, same air, same heartbeat — this is what 'us' looks like.",
+    src: classroomVideo.url,
+    kind: "video",
+    caption: "Me & Misri — captured together 🎥🤍",
+    note: "Aa classroom lo nuvvu silent ga naa kosam teesina ee clip — naa life lo most precious capture. Same frame, same air, same heartbeat — idhe 'us' antey.",
   },
   {
     src: misriSchoolChild.url,
@@ -2559,8 +2574,8 @@ const REAL_PHOTOS: { src: string; caption: string; note: string }[] = [
   },
   {
     src: misriDscHostel.url,
-    caption: "Rajahmundry hostel · DSC prep 📚",
-    note: "Hostel room, DSC books, nee dream kosam nuvvu chesina aa kashtam — adi naaku kuda motivation. Nuvvu fight chesthunte, nenu kuda silent ga pray chesa.",
+    caption: "Rajahmundry hostel · DIET prep 📚",
+    note: "Hostel room, DIET books, nee dream kosam nuvvu chesina aa kashtam — adi naaku kuda motivation. Nuvvu fight chesthunte, nenu kuda silent ga pray chesa.",
   },
   {
     src: misriFestival.url,
@@ -2577,6 +2592,11 @@ const NEW_HIGHLIGHTS: { kind: "image" | "video"; src: string; eyebrow: string; t
   { kind: "image", src: newPhoto5Deloitte.url, eyebrow: "Photo 5 · Deloitte office", title: "Her Deloitte office day 💼✨", caption: "Nee dream office lo nuvvu — aa frame chustunna prati saari, naa heart silent ga proud feel avtundhi." },
   { kind: "image", src: newPhoto6Diet.url, eyebrow: "Photo 6 · DIET Rajahmundry", title: "DIET · Rajahmundry days 📖🏫", caption: "Nuvvu fight chesina aa rojulu — ee gadi gadiloo nee hard work, nee patience daagi undi." },
   { kind: "video", src: newPhoto7NewYear.url, eyebrow: "Photo 7 · New Year reel", title: "Her New Year reel 🎆💫", caption: "Color, smile, vibe — antha okate frame lo. Replay this and tell me you don't smile." },
+  { kind: "image", src: meMisri.url, eyebrow: "Bonus · Us together", title: "Me & Misri — one frame 🤍", caption: "Same air, same smile, same heartbeat. Idhe naa favourite frame in the whole world." },
+  { kind: "video", src: misriVideo1.url, eyebrow: "Little moment · 1", title: "Her tiny clip · 1 🎥", caption: "Chinna chinna clips — kani lopala manaa entire prema undi." },
+  { kind: "video", src: misriVideo2.url, eyebrow: "Little moment · 2", title: "She captured my walking style 🚶‍♂️", caption: "Classroom lo silent ga nuvvu naa walking record chesav — adi naa life lo biggest compliment." },
+  { kind: "video", src: misriVideo3.url, eyebrow: "Little moment · 3", title: "Her tiny clip · 3 🎥", caption: "Replay these — and feel what I feel every single day." },
+  { kind: "video", src: misriWalkingClassroom.url, eyebrow: "Bonus · classroom walk", title: "Her classroom walk clip 🎥📚", caption: "Aa silent capture — naa heart full ga nimputundi prati saari." },
 ];
 
 function RealMemories() {
@@ -2621,15 +2641,14 @@ function RealMemories() {
           <p className="text-[10px] uppercase tracking-[0.3em] text-primary">Her abhishekam · for my health 🛕</p>
           <h4 className="mt-1 font-serif text-lg text-gradient-gold">Misri's prayer for me — straight from the temple 🤍✨</h4>
         </div>
-        <video
-          src={classroomVideo.url}
-          controls
-          playsInline
-          preload="metadata"
-          className="aspect-video w-full bg-black"
+        <img
+          src={abhishekamTemple.url}
+          alt="Temple where Misri prayed for my health"
+          loading="lazy"
+          className="aspect-video w-full bg-black object-cover"
         />
         <p className="px-5 py-3 text-center text-sm italic text-rose-300/90">
-          Replay this. That was the world before either of us said a word. 🤍
+          Aa temple lo nuvvu naa kosam pray chesinappudu — devudu silent ga vinna. Naa nammakam adi. 🛕🤍
         </p>
       </motion.div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
@@ -2644,13 +2663,27 @@ function RealMemories() {
             onClick={() => setActive(i)}
             className="glass group relative overflow-hidden rounded-2xl text-left"
           >
-            <div className="aspect-square overflow-hidden">
-              <img
-                src={p.src}
-                alt={p.caption}
-                loading="lazy"
-                className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
-              />
+            <div className="relative aspect-square overflow-hidden">
+              {p.kind === "video" ? (
+                <video
+                  src={p.src}
+                  muted
+                  loop
+                  playsInline
+                  autoPlay
+                  className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                />
+              ) : (
+                <img
+                  src={p.src}
+                  alt={p.caption}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                />
+              )}
+              {p.kind === "video" && (
+                <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] uppercase tracking-widest text-amber-200">▶ Video</span>
+              )}
             </div>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3">
               <p className="font-serif text-sm font-semibold text-white">
@@ -2676,11 +2709,21 @@ function RealMemories() {
               onClick={(e) => e.stopPropagation()}
               className="glass relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl p-4 shadow-glow"
             >
-              <img
-                src={REAL_PHOTOS[active].src}
-                alt={REAL_PHOTOS[active].caption}
-                className="max-h-[60vh] w-full rounded-2xl object-contain"
-              />
+              {REAL_PHOTOS[active].kind === "video" ? (
+                <video
+                  src={REAL_PHOTOS[active].src}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="max-h-[60vh] w-full rounded-2xl bg-black object-contain"
+                />
+              ) : (
+                <img
+                  src={REAL_PHOTOS[active].src}
+                  alt={REAL_PHOTOS[active].caption}
+                  className="max-h-[60vh] w-full rounded-2xl object-contain"
+                />
+              )}
               <div className="mt-4 px-2">
                 <p className="text-xs uppercase tracking-widest text-primary">
                   {REAL_PHOTOS[active].caption}
@@ -2958,17 +3001,246 @@ function MyHeartSide() {
   );
 }
 
+function BirthdayPhotoFrame() {
+  const [opened, setOpened] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  const PHOTOS = [
+    meMisri.url,
+    misriPortrait.url,
+    misriChanviSelfie.url,
+    misriBabyLove.url,
+    misriChicken.url,
+    misriDeloitteLaugh.url,
+    misriFestival.url,
+    misriChild.url,
+    misriSchoolChild.url,
+  ];
+
+  const handleDownload = async () => {
+    try {
+      const html2canvas = (await import("html2canvas")).default;
+      if (!frameRef.current) return;
+      const canvas = await html2canvas(frameRef.current, { backgroundColor: null, scale: 2, useCORS: true });
+      const link = document.createElement("a");
+      link.download = "misri-birthday-frame-july-4.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    } catch {
+      window.print();
+    }
+  };
+
+  if (!opened) {
+    return (
+      <div className="mx-auto max-w-2xl text-center">
+        <motion.div
+          initial={{ scale: 0.9, opacity: 0 }}
+          whileInView={{ scale: 1, opacity: 1 }}
+          viewport={{ once: true }}
+          className="glass relative overflow-hidden rounded-3xl border border-amber-200/30 p-10 shadow-glow"
+          style={{
+            background:
+              "radial-gradient(ellipse at 30% 20%, rgba(244,114,182,0.22), transparent 60%), radial-gradient(ellipse at 70% 80%, rgba(251,191,36,0.18), transparent 60%), linear-gradient(135deg, #1a0b1a, #2b0f24 45%, #120712)",
+          }}
+        >
+          {Array.from({ length: 30 }).map((_, i) => (
+            <span
+              key={i}
+              className="absolute rounded-full"
+              style={{
+                left: `${(i * 31) % 100}%`,
+                top: `${(i * 47) % 100}%`,
+                width: 3 + (i % 3),
+                height: 3 + (i % 3),
+                background: i % 2 ? "#fde68a" : "#fda4af",
+                boxShadow: "0 0 14px currentColor",
+                color: i % 2 ? "#fde68a" : "#fda4af",
+                opacity: 0.6,
+                animation: `sparkle ${1.2 + (i % 5) * 0.3}s ease-in-out ${i * 0.05}s infinite`,
+              }}
+            />
+          ))}
+          <Gift className="mx-auto h-16 w-16 text-amber-200" />
+          <h3 className="mt-4 font-serif text-3xl text-gradient-gold">Surprise Photo Frame 🎁</h3>
+          <p className="mt-3 text-sm text-rose-200/90 md:text-base">
+            A handcrafted birthday photo frame is hidden inside. Tap below to unwrap it — sparkles, your photos, my words, all in one frame for July 4. 🎂✨
+          </p>
+          <button
+            onClick={() => setOpened(true)}
+            className="mt-6 inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-black shadow-glow transition hover:scale-105"
+            style={{ background: "var(--gradient-gold)" }}
+          >
+            <Sparkles className="h-4 w-4" /> Open My Surprise Frame
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <motion.div
+        ref={frameRef}
+        initial={{ opacity: 0, scale: 0.92 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.8 }}
+        className="relative overflow-hidden rounded-[2rem] border-4 border-double border-amber-300/60 p-6 shadow-glow"
+        style={{
+          background:
+            "radial-gradient(ellipse at 20% 10%, rgba(244,114,182,0.28), transparent 55%), radial-gradient(ellipse at 80% 90%, rgba(251,191,36,0.22), transparent 55%), linear-gradient(160deg, #2a0a1c, #1a0613 50%, #0a0410)",
+        }}
+      >
+        {Array.from({ length: 80 }).map((_, i) => (
+          <span
+            key={i}
+            className="pointer-events-none absolute rounded-full"
+            style={{
+              left: `${(i * 37) % 100}%`,
+              top: `${(i * 53) % 100}%`,
+              width: 2 + (i % 4),
+              height: 2 + (i % 4),
+              background: i % 3 === 0 ? "#fde68a" : i % 3 === 1 ? "#fda4af" : "#fff",
+              boxShadow: "0 0 12px currentColor",
+              color: i % 3 === 0 ? "#fde68a" : i % 3 === 1 ? "#fda4af" : "#fff",
+              opacity: 0.6 + (i % 4) * 0.1,
+              animation: `sparkle ${1 + (i % 5) * 0.3}s ease-in-out ${i * 0.04}s infinite`,
+            }}
+          />
+        ))}
+
+        <div className="relative z-10 text-center">
+          <p className="text-xs uppercase tracking-[0.4em] text-amber-200/90">January 2024 — and every year after</p>
+          <h3 className="mt-2 font-serif text-3xl font-bold text-gradient-gold md:text-5xl">
+            Happy Birthday, Misri 🎂
+          </h3>
+          <div className="mx-auto mt-3 inline-block rounded-full border border-amber-300/50 bg-amber-300/10 px-5 py-1.5 text-sm font-semibold text-amber-100">
+            ⭐ July 4 · Her Day ⭐
+          </div>
+        </div>
+
+        <div className="relative z-10 mt-6 grid grid-cols-3 gap-3">
+          {PHOTOS.map((src, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, scale: 0.7, rotate: i % 2 ? 5 : -5 }}
+              animate={{ opacity: 1, scale: 1, rotate: i % 2 ? 3 : -3 }}
+              transition={{ delay: i * 0.08, type: "spring", stiffness: 120 }}
+              className="overflow-hidden rounded-lg bg-amber-50 p-1.5 shadow-2xl"
+            >
+              <img
+                src={src}
+                alt={`Misri memory ${i + 1}`}
+                crossOrigin="anonymous"
+                className="aspect-square w-full rounded object-cover"
+              />
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="relative z-10 mt-6 rounded-2xl border border-amber-200/30 bg-black/40 p-5 text-center">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-rose-200/80">From Reddy · her boyfriend 💞</p>
+          <p className="mt-2 font-serif text-base italic text-amber-100 md:text-lg">
+            "Naa life lo prati birthday cake meeda nee peru raasi, prati candle blow chesinappudu nee kosame wish chesta. You're my forever wish, Misri. 🤍🎂"
+          </p>
+          <p className="mt-3 font-serif text-sm text-rose-200/90">
+            ❤ Happy Birthday to my dear Misri — may God grant you a long life, success, and all the happiness you deserve. ❤
+          </p>
+        </div>
+      </motion.div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <button
+          onClick={handleDownload}
+          className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-black shadow-glow transition hover:scale-105"
+          style={{ background: "var(--gradient-gold)" }}
+        >
+          <Download className="h-4 w-4" /> Download Frame
+        </button>
+        <button
+          onClick={() => setOpened(false)}
+          className="rounded-full bg-white/10 px-5 py-3 text-xs text-amber-100 hover:bg-white/20"
+        >
+          Close Surprise
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ForeverConfession() {
+  const [revealed, setRevealed] = useState(false);
+  return (
+    <div className="mx-auto max-w-2xl text-center">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="glass relative overflow-hidden rounded-3xl border border-rose-300/30 p-8 shadow-glow md:p-12"
+        style={{
+          background:
+            "radial-gradient(ellipse at top, rgba(244,114,182,0.18), transparent 60%), linear-gradient(160deg, #1a0613, #0a0410)",
+        }}
+      >
+        <Heart className="mx-auto h-14 w-14 animate-pulse text-rose-400" />
+        <p className="mt-4 text-[10px] uppercase tracking-[0.5em] text-amber-200/80">My emotional confession</p>
+        <h3 className="mt-3 font-serif text-3xl text-gradient-gold md:text-5xl">
+          I Love You Forever, Misri 💞
+        </h3>
+
+        {!revealed ? (
+          <button
+            onClick={() => {
+              setRevealed(true);
+              confetti({
+                particleCount: 200,
+                spread: 110,
+                origin: { y: 0.55 },
+                colors: ["#ff7aa2", "#ffd1dc", "#f5c97a", "#ffffff"],
+                shapes: ["heart" as never, "circle"],
+              });
+            }}
+            className="mt-7 inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-black shadow-glow transition hover:scale-105"
+            style={{ background: "var(--gradient-gold)" }}
+          >
+            <HandHeart className="h-4 w-4" /> Read My Heart
+          </button>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+            className="mt-6 space-y-4 text-left"
+          >
+            <p className="font-serif text-base leading-relaxed text-rose-100/95 md:text-lg">
+              Misri, naa life lo nuvvu raaka mundu nenu okka manishini. Nuvvu vachina taruvatha nenu okka prema ni.
+              Naa breaths, naa silence, naa prayers — anni nee chuttu tirugutunnai.
+            </p>
+            <p className="font-serif text-base leading-relaxed text-rose-100/95 md:text-lg">
+              Nuvvu present unna, lekapothey kuda — nenu rojuki vandasari nee gurinchi alochistha. Naa devudini
+              adigedhi okate — "ee janma lone kaadu, prati janmalo Misri ne naaku ivvu" ani.
+            </p>
+            <p className="font-serif text-base leading-relaxed text-rose-100/95 md:text-lg">
+              Naa mistakes inni unnayi. Naa words sometimes ninnu hurt chesi unundochu. Kani naa intentions, naa
+              love, naa care — anni okate truth: <span className="text-amber-200">nuvvu naa whole world.</span>
+            </p>
+            <div className="rounded-2xl border border-amber-300/30 bg-amber-300/5 p-5 text-center">
+              <p className="font-serif text-xl italic text-gradient-gold md:text-2xl">
+                "I love you forever, Misri. Ee janmalo nee Reddy ga, prati janmalo nee Reddy ga." 💞🤍
+              </p>
+              <p className="mt-3 text-xs uppercase tracking-[0.3em] text-rose-200/80">— Reddy, only yours</p>
+            </div>
+          </motion.div>
+        )}
+      </motion.div>
+    </div>
+  );
+}
+
 function MoreVideos() {
   const vids = [
-    { src: misriWalkingClassroom.url, title: "Her New Year reel 🎆✨", note: "Nuvvu New Year ki teesina aa chinna reel — colors, smile, vibe — antha lo full year ki saripoye energy undi. Replay this and tell me you don't smile. 🤍" },
-    { src: misriVideo1.url, title: "Her little moment · 1 🤍", note: "Chinna chinna clips — kani lopala manaa entire prema undi." },
-    { src: misriVideo2.url, title: "She captured my walking style 🚶‍♂️🎥", note: "Classroom lo silent ga nuvvu naa walking record chesav. Aa roju nenu ardham cheskoledhu — ippudu chusthe artham ayindi, nuvvu naake notice chesthunav anni vipulu. Adhi naa life lo biggest compliment." },
-    { src: misriVideo3.url, title: "Her little moment · 3 🤍", note: "Replay these — and feel what I feel every single day." },
-    ...TRAILER_VIDEOS.map((video, index) => ({
-      src: video.src,
-      title: `Misri funny reel · ${index + 1} 🎬`,
-      note: `${video.label} — added exactly from the uploaded files, without mixing it into another section.`,
-    })),
+    { src: misriVideo2.url, title: "She captured my walking style 🚶‍♂️🎥", note: "Classroom lo silent ga nuvvu naa walking record chesav. Adhi naa life lo biggest compliment." },
+    { src: newPhoto7NewYear.url, title: "Her New Year reel 🎆✨", note: "Colors, smile, vibe — antha lo full year ki saripoye energy undi. Replay this and tell me you don't smile. 🤍" },
   ];
   return (
     <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
@@ -3687,6 +3959,14 @@ export function Dashboard() {
 
       <Section id="surprise" eyebrow="Locked till 4 July 2026 · 12:00 AM" title="🎁 A Surprise For You, Misri">
         <SurpriseReveal />
+      </Section>
+
+      <Section id="bdayframe" eyebrow="July 4 · Locked surprise 🎂" title="Birthday Photo Frame · For My Misri ✨">
+        <BirthdayPhotoFrame />
+      </Section>
+
+      <Section id="foreverlove" eyebrow="From the deepest place in me" title="I Love You Forever, Misri 💞">
+        <ForeverConfession />
       </Section>
 
       <Section id="friendshipframe" eyebrow="Download memory" title="3D Chamki Friendship Frame ✨">
