@@ -2627,15 +2627,14 @@ function RealMemories() {
           <p className="text-[10px] uppercase tracking-[0.3em] text-primary">Her abhishekam · for my health 🛕</p>
           <h4 className="mt-1 font-serif text-lg text-gradient-gold">Misri's prayer for me — straight from the temple 🤍✨</h4>
         </div>
-        <video
-          src={classroomVideo.url}
-          controls
-          playsInline
-          preload="metadata"
-          className="aspect-video w-full bg-black"
+        <img
+          src={abhishekamTemple.url}
+          alt="Temple where Misri prayed for my health"
+          loading="lazy"
+          className="aspect-video w-full bg-black object-cover"
         />
         <p className="px-5 py-3 text-center text-sm italic text-rose-300/90">
-          Replay this. That was the world before either of us said a word. 🤍
+          Aa temple lo nuvvu naa kosam pray chesinappudu — devudu silent ga vinna. Naa nammakam adi. 🛕🤍
         </p>
       </motion.div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
