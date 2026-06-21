@@ -2989,15 +2989,8 @@ function MyHeartSide() {
 
 function MoreVideos() {
   const vids = [
-    { src: misriWalkingClassroom.url, title: "Her New Year reel 🎆✨", note: "Nuvvu New Year ki teesina aa chinna reel — colors, smile, vibe — antha lo full year ki saripoye energy undi. Replay this and tell me you don't smile. 🤍" },
-    { src: misriVideo1.url, title: "Her little moment · 1 🤍", note: "Chinna chinna clips — kani lopala manaa entire prema undi." },
-    { src: misriVideo2.url, title: "She captured my walking style 🚶‍♂️🎥", note: "Classroom lo silent ga nuvvu naa walking record chesav. Aa roju nenu ardham cheskoledhu — ippudu chusthe artham ayindi, nuvvu naake notice chesthunav anni vipulu. Adhi naa life lo biggest compliment." },
-    { src: misriVideo3.url, title: "Her little moment · 3 🤍", note: "Replay these — and feel what I feel every single day." },
-    ...TRAILER_VIDEOS.map((video, index) => ({
-      src: video.src,
-      title: `Misri funny reel · ${index + 1} 🎬`,
-      note: `${video.label} — added exactly from the uploaded files, without mixing it into another section.`,
-    })),
+    { src: misriVideo2.url, title: "She captured my walking style 🚶‍♂️🎥", note: "Classroom lo silent ga nuvvu naa walking record chesav. Adhi naa life lo biggest compliment." },
+    { src: newPhoto7NewYear.url, title: "Her New Year reel 🎆✨", note: "Colors, smile, vibe — antha lo full year ki saripoye energy undi. Replay this and tell me you don't smile. 🤍" },
   ];
   return (
     <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
