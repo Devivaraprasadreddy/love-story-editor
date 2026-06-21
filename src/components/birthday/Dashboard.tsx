@@ -2560,8 +2560,8 @@ const REAL_PHOTOS: { src: string; caption: string; note: string; kind?: "image" 
   },
   {
     src: misriDscHostel.url,
-    caption: "Rajahmundry hostel · DSC prep 📚",
-    note: "Hostel room, DSC books, nee dream kosam nuvvu chesina aa kashtam — adi naaku kuda motivation. Nuvvu fight chesthunte, nenu kuda silent ga pray chesa.",
+    caption: "Rajahmundry hostel · DIET prep 📚",
+    note: "Hostel room, DIET books, nee dream kosam nuvvu chesina aa kashtam — adi naaku kuda motivation. Nuvvu fight chesthunte, nenu kuda silent ga pray chesa.",
   },
   {
     src: misriFestival.url,
