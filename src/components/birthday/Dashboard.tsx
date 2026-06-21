@@ -88,6 +88,8 @@ const NAV = [
   { id: "promises", label: "My Promises" },
   { id: "proposal", label: "Will You Marry Me" },
   { id: "surprise", label: "🎁 Surprise · July 4" },
+  { id: "bdayframe", label: "🎂 Birthday Photo Frame · July 4" },
+  { id: "foreverlove", label: "💞 I Love You Forever Misri" },
   { id: "friendshipframe", label: "3D Friendship Frame" },
   { id: "songs", label: "Our Songs" },
   { id: "dedicate", label: "Songs I Dedicate" },
