@@ -108,7 +108,7 @@ const NAV_GROUPS: { label: string; items: string[] }[] = [
   { label: "💔 My Heart", items: ["plea", "myheart", "sorry", "confession", "promises", "loveletter"] },
   { label: "🎁 Gifts & Moments", items: ["teddy", "bdaytshirt", "memories", "videos", "wishes", "gift", "friendshipframe"] },
   { label: "🎶 Music", items: ["songs", "dedicate"] },
-  { label: "💍 Forever", items: ["proposal", "surprise", "pact", "future", "guestbook", "contact"] },
+  { label: "💍 Forever", items: ["proposal", "surprise", "bdayframe", "foreverlove", "pact", "future", "guestbook", "contact"] },
 ];
 
 const STORY = [
