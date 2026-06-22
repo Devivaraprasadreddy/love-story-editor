@@ -1345,130 +1345,111 @@ function CinemaReel({ mode }: { mode: "teaser" | "trailer" }) {
   );
 }
 
+// Short 5–15s Telugu love song clips that play as the trailer/teaser bg score.
+// Hosted MP3s that allow CORS + autoplay after a user gesture.
+const LOVE_SCORE_TRACKS = [
+  { label: "Inkem Inkem Kaavaale · Geetha Govindam", ytId: "qzZxbgxOgKM" },
+  { label: "Samajavaragamana · Ala Vaikunthapurramuloo", ytId: "hOYUmYi2nU0" },
+  { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "qOSnnyZNHb0" },
+  { label: "Nee Kallalona · Tholi Prema", ytId: "FNb_ZBSp8nM" },
+  { label: "Oo Antava · Pushpa", ytId: "Ahd6f3FYwbI" },
+];
+
 function TeaserTrailerReel() {
   const [mode, setMode] = useState<"teaser" | "trailer">("teaser");
+  const [musicOn, setMusicOn] = useState(false);
+  const [trackIdx, setTrackIdx] = useState(0);
+  const [mountKey, setMountKey] = useState(0);
+
+  const startMusic = (i?: number) => {
+    if (typeof i === "number") setTrackIdx(i);
+    setMusicOn(true);
+    setMountKey((k) => k + 1);
+  };
+  const stopMusic = () => setMusicOn(false);
+
+  const t = LOVE_SCORE_TRACKS[trackIdx];
 
   return (
     <div className="mt-6 rounded-2xl border border-amber-200/15 bg-black/60 p-4 shadow-glow">
       <div className="mb-3 flex flex-col items-center gap-2">
         <p className="text-[10px] uppercase tracking-[0.5em] text-amber-200/80">
-          🎬 Now Showing
+          🎬 Now Showing · with Telugu love score 🎶
         </p>
         <h4 className="font-serif text-xl text-amber-100 md:text-2xl">
           Misri × Reddy · The Movie
         </h4>
         <div className="flex overflow-hidden rounded-full border border-amber-200/30 bg-black/40">
           <button
-            onClick={() => setMode("teaser")}
+            onClick={() => { setMode("teaser"); startMusic(); }}
             className={`px-5 py-1.5 text-xs uppercase tracking-[0.3em] ${
-              mode === "teaser" ? "bg-amber-300 text-black" : "text-amber-100 hover:bg-white/10"
+              mode === "teaser" && musicOn ? "bg-amber-300 text-black" : "text-amber-100 hover:bg-white/10"
             }`}
           >
-            Teaser
+            ▶ Teaser
           </button>
           <button
-            onClick={() => setMode("trailer")}
+            onClick={() => { setMode("trailer"); startMusic(); }}
             className={`px-5 py-1.5 text-xs uppercase tracking-[0.3em] ${
-              mode === "trailer" ? "bg-amber-300 text-black" : "text-amber-100 hover:bg-white/10"
+              mode === "trailer" && musicOn ? "bg-amber-300 text-black" : "text-amber-100 hover:bg-white/10"
             }`}
           >
-            Trailer
+            ▶ Trailer
           </button>
         </div>
+        <p className="text-[10px] italic text-rose-200/80">
+          Tap Teaser / Trailer to start — the love song begins instantly with the reel 🎶
+        </p>
       </div>
 
       <CinemaReel mode={mode} />
 
-      <CinemaScore />
-    </div>
-  );
-}
-
-function CinemaScore() {
-  // Telugu love / cinematic background score — YouTube embed plays reliably as
-  // hidden audio in modern browsers once the user clicks once.
-  const TRACKS = [
-    { label: "Inkem Inkem Kaavaale · Geetha Govindam", ytId: "qzZxbgxOgKM" },
-    { label: "Samajavaragamana · Ala Vaikunthapurramuloo", ytId: "hOYUmYi2nU0" },
-    { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "qOSnnyZNHb0" },
-    { label: "Nee Kallalona · Tholi Prema", ytId: "FNb_ZBSp8nM" },
-    { label: "Kanulu Kanulanu Dochaayante · Anaganaga O Dheerudu", ytId: "TBuMRcWfn0o" },
-  ];
-  const [trackIdx, setTrackIdx] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [mountKey, setMountKey] = useState(0);
-
-  const t = TRACKS[trackIdx];
-  const start = (i: number) => {
-    setTrackIdx(i);
-    setPlaying(true);
-    setMountKey((k) => k + 1);
-  };
-  const toggle = () => {
-    if (playing) {
-      setPlaying(false);
-    } else {
-      setPlaying(true);
-      setMountKey((k) => k + 1);
-    }
-  };
-
-  return (
-    <div className="mt-4 overflow-hidden rounded-2xl border border-amber-200/30 bg-gradient-to-br from-[#1a0613] via-[#2a0a1c] to-[#0a0410] p-4 shadow-glow">
-      <div className="mb-3 flex flex-col items-center gap-2">
-        <p className="text-[10px] uppercase tracking-[0.4em] text-amber-200/80">
-          🎶 Cinematic Background Score
-        </p>
-        <p className="font-serif text-sm italic text-rose-200/90">
-          Telugu love · plays softly while the trailer rolls
-        </p>
-      </div>
-      <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
-        <button
-          onClick={toggle}
-          className="rounded-full px-6 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-black shadow-glow transition hover:scale-105"
-          style={{ background: "var(--gradient-gold)" }}
-        >
-          {playing ? "⏸  Pause Score" : "▶  Play Cinematic Score"}
-        </button>
-        {TRACKS.map((track, i) => (
-          <button
-            key={i}
-            onClick={() => start(i)}
-            className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.15em] transition ${
-              i === trackIdx ? "bg-rose-300 text-black" : "border border-amber-200/30 text-amber-100 hover:bg-white/10"
-            }`}
-          >
-            {track.label.split(" · ")[0]}
-          </button>
-        ))}
-      </div>
-      {!playing && (
-        <div className="rounded-lg border border-amber-200/20 bg-black/40 p-4 text-center text-xs text-rose-100/80">
-          🎬 Tap <span className="font-semibold text-amber-200">▶ Play Cinematic Score</span> and let
-          <span className="italic text-amber-200"> {t.label}</span> play in the background while the trailer rolls.
+      <div className="mt-4 overflow-hidden rounded-2xl border border-amber-200/30 bg-gradient-to-br from-[#1a0613] via-[#2a0a1c] to-[#0a0410] p-4">
+        <div className="mb-3 flex flex-col items-center gap-1">
+          <p className="text-[10px] uppercase tracking-[0.4em] text-amber-200/80">
+            🎶 Background Love Score
+          </p>
+          <p className="font-serif text-sm italic text-rose-200/90">
+            {musicOn ? `Now playing · ${t.label}` : "Pick a Telugu love song — it plays under the trailer"}
+          </p>
         </div>
-      )}
-      {/* Hidden audio iframe — height kept small to act as background audio */}
-      <div
-        className={`mt-3 overflow-hidden rounded-lg border border-white/10 transition-all ${playing ? "h-24 opacity-90" : "h-0 opacity-0"}`}
-        aria-hidden={!playing}
-      >
-        {playing && (
-          <iframe
-            key={mountKey}
-            title={t.label}
-            src={`https://www.youtube.com/embed/${t.ytId}?autoplay=1&loop=1&playlist=${t.ytId}&rel=0&modestbranding=1&controls=1`}
-            allow="autoplay; encrypted-media"
-            className="h-full w-full"
-          />
-        )}
+        <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
+          {LOVE_SCORE_TRACKS.map((track, i) => (
+            <button
+              key={i}
+              onClick={() => startMusic(i)}
+              className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.15em] transition ${
+                i === trackIdx && musicOn ? "bg-rose-300 text-black" : "border border-amber-200/30 text-amber-100 hover:bg-white/10"
+              }`}
+            >
+              {track.label.split(" · ")[0]}
+            </button>
+          ))}
+          {musicOn && (
+            <button
+              onClick={stopMusic}
+              className="rounded-full border border-amber-200/30 px-3 py-1 text-[10px] uppercase tracking-[0.15em] text-amber-100 hover:bg-white/10"
+            >
+              ⏸ Pause
+            </button>
+          )}
+        </div>
+        {/* YouTube audio iframe — visible so YouTube counts as user-gestured playback. */}
+        <div
+          className={`overflow-hidden rounded-lg border border-white/10 transition-all ${musicOn ? "h-36 opacity-95" : "h-0 opacity-0"}`}
+          aria-hidden={!musicOn}
+        >
+          {musicOn && (
+            <iframe
+              key={mountKey}
+              title={t.label}
+              src={`https://www.youtube.com/embed/${t.ytId}?autoplay=1&loop=1&playlist=${t.ytId}&rel=0&modestbranding=1&controls=1`}
+              allow="autoplay; encrypted-media"
+              className="h-full w-full"
+            />
+          )}
+        </div>
       </div>
-      {playing && (
-        <p className="mt-2 text-center text-[10px] text-amber-200/70">
-          🎵 Now playing · <span className="italic">{t.label}</span>
-        </p>
-      )}
     </div>
   );
 }
