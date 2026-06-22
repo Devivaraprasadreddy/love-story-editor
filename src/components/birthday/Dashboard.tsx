@@ -3368,11 +3368,12 @@ function MoreVideos() {
             <h4 className="font-serif text-base text-gradient-gold">{v.title}</h4>
           </div>
           <video
-            src={v.src}
+            src={`${v.src}#t=0.5`}
             controls
             playsInline
             preload="metadata"
-            className="aspect-video w-full bg-black"
+            muted
+            className="aspect-video w-full bg-black object-contain"
           />
           <p className="px-5 py-3 text-center text-sm italic text-rose-300/90">
             {v.note}
