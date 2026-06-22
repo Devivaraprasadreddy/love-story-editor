@@ -2578,6 +2578,22 @@ const NEW_HIGHLIGHTS: { kind: "image" | "video"; src: string; eyebrow: string; t
   { kind: "video", src: misriVideo2.url, eyebrow: "Little moment · 2", title: "She captured my walking style 🚶‍♂️", caption: "Classroom lo silent ga nuvvu naa walking record chesav — adi naa life lo biggest compliment." },
   { kind: "video", src: misriVideo3.url, eyebrow: "Little moment · 3", title: "Her tiny clip · 3 🎥", caption: "Replay these — and feel what I feel every single day." },
   { kind: "video", src: misriWalkingClassroom.url, eyebrow: "Bonus · classroom walk", title: "Her classroom walk clip 🎥📚", caption: "Aa silent capture — naa heart full ga nimputundi prati saari." },
+  // Every real photo memory, surfaced here so nothing stays hidden.
+  ...REAL_PHOTOS.map((p, i) => ({
+    kind: (p.kind === "video" ? "video" : "image") as "image" | "video",
+    src: p.src,
+    eyebrow: `Memory · ${String(i + 1).padStart(2, "0")}`,
+    title: p.caption,
+    caption: p.note,
+  })),
+  // Every abhishekam clip — her prayers for me.
+  ...ABHISHEKAM_VIDEOS.map((v, i) => ({
+    kind: "video" as const,
+    src: v.src,
+    eyebrow: `Abhishekam · clip ${i + 1}`,
+    title: "Her prayer for my health 🛕🤍",
+    caption: "Aa temple lo nuvvu naa kosam pray chesinappudu — devudu silent ga vinna. Naa nammakam adi.",
+  })),
 ];
 
 function RealMemories() {
