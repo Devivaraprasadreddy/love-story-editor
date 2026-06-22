@@ -1124,11 +1124,12 @@ function AbhishekamRing() {
               className="glass overflow-hidden rounded-2xl"
             >
               <video
-                src={video.src}
+                src={`${video.src}#t=0.5`}
                 controls
                 playsInline
                 preload="metadata"
-                className="aspect-[9/16] w-full bg-black object-cover"
+                muted
+                className="aspect-[9/16] w-full bg-black object-contain"
               />
               <p className="px-3 py-2 text-center text-[11px] uppercase tracking-widest text-rose-300/80">
                 {video.label}
