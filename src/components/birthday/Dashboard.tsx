@@ -4073,6 +4073,10 @@ export function Dashboard() {
         <BirthdayPhotoFrame />
       </Section>
 
+      <Section id="craftframe" eyebrow="VK Craft style · handmade for you" title="Craft Birthday Collage Frame 🖼️💖">
+        <CraftCollageFrame />
+      </Section>
+
       <Section id="foreverlove" eyebrow="From the deepest place in me" title="I Love You Forever, Misri 💞">
         <ForeverConfession />
       </Section>
