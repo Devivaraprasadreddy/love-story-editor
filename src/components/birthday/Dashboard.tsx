@@ -2622,7 +2622,7 @@ function RealMemories() {
             {h.kind === "image" ? (
               <img src={h.src} alt={h.title} loading="lazy" className="aspect-video w-full bg-black object-cover" />
             ) : (
-              <video src={h.src} controls playsInline preload="metadata" className="aspect-video w-full bg-black" />
+              <video src={`${h.src}#t=0.5`} controls playsInline preload="metadata" muted className="aspect-video w-full bg-black object-contain" />
             )}
             <p className="px-4 py-3 text-center text-xs italic text-rose-300/90 md:text-sm">{h.caption}</p>
           </motion.div>
