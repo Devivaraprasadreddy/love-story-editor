@@ -3208,14 +3208,16 @@ function CraftCollageFrame() {
         {/* top row · calendar + hero portrait + sticky note */}
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-lg border border-amber-200/40 bg-white/95 p-2 text-center text-black">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-rose-600">February</p>
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-rose-600">July</p>
             <div className="mt-1 grid grid-cols-7 gap-[2px] text-[8px] text-gray-700">
-              {["S","M","T","W","T","F","S"].map((d) => <div key={d} className="font-bold">{d}</div>)}
-              {Array.from({ length: 28 }).map((_, i) => (
-                <div key={i} className={i + 1 === 14 ? "rounded-full bg-rose-500 text-white" : ""}>{i + 1}</div>
+              {["S","M","T","W","T","F","S"].map((d, idx) => <div key={`${d}-${idx}`} className="font-bold">{d}</div>)}
+              {/* July 1 2026 falls on a Wednesday — 3 empty leading cells */}
+              {Array.from({ length: 3 }).map((_, i) => <div key={`pad-${i}`} />)}
+              {Array.from({ length: 31 }).map((_, i) => (
+                <div key={i} className={i + 1 === 4 ? "rounded-full bg-rose-500 font-bold text-white" : ""}>{i + 1}</div>
               ))}
             </div>
-            <p className="mt-1 text-[8px] italic text-rose-600">💖 Our month</p>
+            <p className="mt-1 text-[8px] italic text-rose-600">💖 July 4 · Her Day</p>
           </div>
           <div className="overflow-hidden rounded-lg border-2 border-amber-200/60">
             <img src={photos[0]} alt="Misri" crossOrigin="anonymous" className="aspect-[3/4] w-full object-cover" />
