@@ -1345,130 +1345,111 @@ function CinemaReel({ mode }: { mode: "teaser" | "trailer" }) {
   );
 }
 
+// Short 5–15s Telugu love song clips that play as the trailer/teaser bg score.
+// Hosted MP3s that allow CORS + autoplay after a user gesture.
+const LOVE_SCORE_TRACKS = [
+  { label: "Inkem Inkem Kaavaale · Geetha Govindam", ytId: "qzZxbgxOgKM" },
+  { label: "Samajavaragamana · Ala Vaikunthapurramuloo", ytId: "hOYUmYi2nU0" },
+  { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "qOSnnyZNHb0" },
+  { label: "Nee Kallalona · Tholi Prema", ytId: "FNb_ZBSp8nM" },
+  { label: "Oo Antava · Pushpa", ytId: "Ahd6f3FYwbI" },
+];
+
 function TeaserTrailerReel() {
   const [mode, setMode] = useState<"teaser" | "trailer">("teaser");
+  const [musicOn, setMusicOn] = useState(false);
+  const [trackIdx, setTrackIdx] = useState(0);
+  const [mountKey, setMountKey] = useState(0);
+
+  const startMusic = (i?: number) => {
+    if (typeof i === "number") setTrackIdx(i);
+    setMusicOn(true);
+    setMountKey((k) => k + 1);
+  };
+  const stopMusic = () => setMusicOn(false);
+
+  const t = LOVE_SCORE_TRACKS[trackIdx];
 
   return (
     <div className="mt-6 rounded-2xl border border-amber-200/15 bg-black/60 p-4 shadow-glow">
       <div className="mb-3 flex flex-col items-center gap-2">
         <p className="text-[10px] uppercase tracking-[0.5em] text-amber-200/80">
-          🎬 Now Showing
+          🎬 Now Showing · with Telugu love score 🎶
         </p>
         <h4 className="font-serif text-xl text-amber-100 md:text-2xl">
           Misri × Reddy · The Movie
         </h4>
         <div className="flex overflow-hidden rounded-full border border-amber-200/30 bg-black/40">
           <button
-            onClick={() => setMode("teaser")}
+            onClick={() => { setMode("teaser"); startMusic(); }}
             className={`px-5 py-1.5 text-xs uppercase tracking-[0.3em] ${
-              mode === "teaser" ? "bg-amber-300 text-black" : "text-amber-100 hover:bg-white/10"
+              mode === "teaser" && musicOn ? "bg-amber-300 text-black" : "text-amber-100 hover:bg-white/10"
             }`}
           >
-            Teaser
+            ▶ Teaser
           </button>
           <button
-            onClick={() => setMode("trailer")}
+            onClick={() => { setMode("trailer"); startMusic(); }}
             className={`px-5 py-1.5 text-xs uppercase tracking-[0.3em] ${
-              mode === "trailer" ? "bg-amber-300 text-black" : "text-amber-100 hover:bg-white/10"
+              mode === "trailer" && musicOn ? "bg-amber-300 text-black" : "text-amber-100 hover:bg-white/10"
             }`}
           >
-            Trailer
+            ▶ Trailer
           </button>
         </div>
+        <p className="text-[10px] italic text-rose-200/80">
+          Tap Teaser / Trailer to start — the love song begins instantly with the reel 🎶
+        </p>
       </div>
 
       <CinemaReel mode={mode} />
 
-      <CinemaScore />
-    </div>
-  );
-}
-
-function CinemaScore() {
-  // Telugu love / cinematic background score — YouTube embed plays reliably as
-  // hidden audio in modern browsers once the user clicks once.
-  const TRACKS = [
-    { label: "Inkem Inkem Kaavaale · Geetha Govindam", ytId: "qzZxbgxOgKM" },
-    { label: "Samajavaragamana · Ala Vaikunthapurramuloo", ytId: "hOYUmYi2nU0" },
-    { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "qOSnnyZNHb0" },
-    { label: "Nee Kallalona · Tholi Prema", ytId: "FNb_ZBSp8nM" },
-    { label: "Kanulu Kanulanu Dochaayante · Anaganaga O Dheerudu", ytId: "TBuMRcWfn0o" },
-  ];
-  const [trackIdx, setTrackIdx] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [mountKey, setMountKey] = useState(0);
-
-  const t = TRACKS[trackIdx];
-  const start = (i: number) => {
-    setTrackIdx(i);
-    setPlaying(true);
-    setMountKey((k) => k + 1);
-  };
-  const toggle = () => {
-    if (playing) {
-      setPlaying(false);
-    } else {
-      setPlaying(true);
-      setMountKey((k) => k + 1);
-    }
-  };
-
-  return (
-    <div className="mt-4 overflow-hidden rounded-2xl border border-amber-200/30 bg-gradient-to-br from-[#1a0613] via-[#2a0a1c] to-[#0a0410] p-4 shadow-glow">
-      <div className="mb-3 flex flex-col items-center gap-2">
-        <p className="text-[10px] uppercase tracking-[0.4em] text-amber-200/80">
-          🎶 Cinematic Background Score
-        </p>
-        <p className="font-serif text-sm italic text-rose-200/90">
-          Telugu love · plays softly while the trailer rolls
-        </p>
-      </div>
-      <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
-        <button
-          onClick={toggle}
-          className="rounded-full px-6 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-black shadow-glow transition hover:scale-105"
-          style={{ background: "var(--gradient-gold)" }}
-        >
-          {playing ? "⏸  Pause Score" : "▶  Play Cinematic Score"}
-        </button>
-        {TRACKS.map((track, i) => (
-          <button
-            key={i}
-            onClick={() => start(i)}
-            className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.15em] transition ${
-              i === trackIdx ? "bg-rose-300 text-black" : "border border-amber-200/30 text-amber-100 hover:bg-white/10"
-            }`}
-          >
-            {track.label.split(" · ")[0]}
-          </button>
-        ))}
-      </div>
-      {!playing && (
-        <div className="rounded-lg border border-amber-200/20 bg-black/40 p-4 text-center text-xs text-rose-100/80">
-          🎬 Tap <span className="font-semibold text-amber-200">▶ Play Cinematic Score</span> and let
-          <span className="italic text-amber-200"> {t.label}</span> play in the background while the trailer rolls.
+      <div className="mt-4 overflow-hidden rounded-2xl border border-amber-200/30 bg-gradient-to-br from-[#1a0613] via-[#2a0a1c] to-[#0a0410] p-4">
+        <div className="mb-3 flex flex-col items-center gap-1">
+          <p className="text-[10px] uppercase tracking-[0.4em] text-amber-200/80">
+            🎶 Background Love Score
+          </p>
+          <p className="font-serif text-sm italic text-rose-200/90">
+            {musicOn ? `Now playing · ${t.label}` : "Pick a Telugu love song — it plays under the trailer"}
+          </p>
         </div>
-      )}
-      {/* Hidden audio iframe — height kept small to act as background audio */}
-      <div
-        className={`mt-3 overflow-hidden rounded-lg border border-white/10 transition-all ${playing ? "h-24 opacity-90" : "h-0 opacity-0"}`}
-        aria-hidden={!playing}
-      >
-        {playing && (
-          <iframe
-            key={mountKey}
-            title={t.label}
-            src={`https://www.youtube.com/embed/${t.ytId}?autoplay=1&loop=1&playlist=${t.ytId}&rel=0&modestbranding=1&controls=1`}
-            allow="autoplay; encrypted-media"
-            className="h-full w-full"
-          />
-        )}
+        <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
+          {LOVE_SCORE_TRACKS.map((track, i) => (
+            <button
+              key={i}
+              onClick={() => startMusic(i)}
+              className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.15em] transition ${
+                i === trackIdx && musicOn ? "bg-rose-300 text-black" : "border border-amber-200/30 text-amber-100 hover:bg-white/10"
+              }`}
+            >
+              {track.label.split(" · ")[0]}
+            </button>
+          ))}
+          {musicOn && (
+            <button
+              onClick={stopMusic}
+              className="rounded-full border border-amber-200/30 px-3 py-1 text-[10px] uppercase tracking-[0.15em] text-amber-100 hover:bg-white/10"
+            >
+              ⏸ Pause
+            </button>
+          )}
+        </div>
+        {/* YouTube audio iframe — visible so YouTube counts as user-gestured playback. */}
+        <div
+          className={`overflow-hidden rounded-lg border border-white/10 transition-all ${musicOn ? "h-36 opacity-95" : "h-0 opacity-0"}`}
+          aria-hidden={!musicOn}
+        >
+          {musicOn && (
+            <iframe
+              key={mountKey}
+              title={t.label}
+              src={`https://www.youtube.com/embed/${t.ytId}?autoplay=1&loop=1&playlist=${t.ytId}&rel=0&modestbranding=1&controls=1`}
+              allow="autoplay; encrypted-media"
+              className="h-full w-full"
+            />
+          )}
+        </div>
       </div>
-      {playing && (
-        <p className="mt-2 text-center text-[10px] text-amber-200/70">
-          🎵 Now playing · <span className="italic">{t.label}</span>
-        </p>
-      )}
     </div>
   );
 }
@@ -2597,6 +2578,22 @@ const NEW_HIGHLIGHTS: { kind: "image" | "video"; src: string; eyebrow: string; t
   { kind: "video", src: misriVideo2.url, eyebrow: "Little moment · 2", title: "She captured my walking style 🚶‍♂️", caption: "Classroom lo silent ga nuvvu naa walking record chesav — adi naa life lo biggest compliment." },
   { kind: "video", src: misriVideo3.url, eyebrow: "Little moment · 3", title: "Her tiny clip · 3 🎥", caption: "Replay these — and feel what I feel every single day." },
   { kind: "video", src: misriWalkingClassroom.url, eyebrow: "Bonus · classroom walk", title: "Her classroom walk clip 🎥📚", caption: "Aa silent capture — naa heart full ga nimputundi prati saari." },
+  // Every real photo memory, surfaced here so nothing stays hidden.
+  ...REAL_PHOTOS.map((p, i) => ({
+    kind: (p.kind === "video" ? "video" : "image") as "image" | "video",
+    src: p.src,
+    eyebrow: `Memory · ${String(i + 1).padStart(2, "0")}`,
+    title: p.caption,
+    caption: p.note,
+  })),
+  // Every abhishekam clip — her prayers for me.
+  ...ABHISHEKAM_VIDEOS.map((v, i) => ({
+    kind: "video" as const,
+    src: v.src,
+    eyebrow: `Abhishekam · clip ${i + 1}`,
+    title: "Her prayer for my health 🛕🤍",
+    caption: "Aa temple lo nuvvu naa kosam pray chesinappudu — devudu silent ga vinna. Naa nammakam adi.",
+  })),
 ];
 
 function RealMemories() {
@@ -3167,6 +3164,117 @@ function BirthdayPhotoFrame() {
     </div>
   );
 }
+
+// VK Craft Creations–style birthday collage frame for Misri.
+function CraftCollageFrame() {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const photos = [
+    misriPortrait.url,
+    misriFestival.url,
+    misriDeloitteLaugh.url,
+    misriChanviSelfie.url,
+    misriBabyLove.url,
+    misriPpt1.url,
+    misriPpt2.url,
+    meMisri.url,
+  ];
+  const download = async () => {
+    try {
+      const html2canvas = (await import("html2canvas")).default;
+      if (!frameRef.current) return;
+      const canvas = await html2canvas(frameRef.current, { backgroundColor: null, scale: 2, useCORS: true });
+      const link = document.createElement("a");
+      link.download = "misri-craft-collage-frame.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    } catch {
+      window.print();
+    }
+  };
+  return (
+    <div className="mx-auto max-w-3xl">
+      <div
+        ref={frameRef}
+        className="relative overflow-hidden rounded-[1.5rem] border-[10px] border-black p-5 shadow-glow"
+        style={{ background: "radial-gradient(ellipse at top, #1a0a1a, #050208 70%)" }}
+      >
+        {/* floral corners */}
+        <div className="pointer-events-none absolute left-2 top-2 text-2xl">🌸</div>
+        <div className="pointer-events-none absolute right-2 top-2 text-2xl">🦋</div>
+        <div className="pointer-events-none absolute bottom-2 left-2 text-2xl">🌹</div>
+        <div className="pointer-events-none absolute bottom-2 right-2 text-2xl">🌹</div>
+
+        {/* top row · calendar + hero portrait + sticky note */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-lg border border-amber-200/40 bg-white/95 p-2 text-center text-black">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-rose-600">February</p>
+            <div className="mt-1 grid grid-cols-7 gap-[2px] text-[8px] text-gray-700">
+              {["S","M","T","W","T","F","S"].map((d) => <div key={d} className="font-bold">{d}</div>)}
+              {Array.from({ length: 28 }).map((_, i) => (
+                <div key={i} className={i + 1 === 14 ? "rounded-full bg-rose-500 text-white" : ""}>{i + 1}</div>
+              ))}
+            </div>
+            <p className="mt-1 text-[8px] italic text-rose-600">💖 Our month</p>
+          </div>
+          <div className="overflow-hidden rounded-lg border-2 border-amber-200/60">
+            <img src={photos[0]} alt="Misri" crossOrigin="anonymous" className="aspect-[3/4] w-full object-cover" />
+          </div>
+          <div className="flex flex-col gap-2">
+            <div className="overflow-hidden rounded-lg border-2 border-amber-200/60">
+              <img src={photos[1]} alt="Misri" crossOrigin="anonymous" className="aspect-square w-full object-cover" />
+            </div>
+            <div className="rounded-lg bg-amber-900/80 p-2 text-center text-[8px] italic text-amber-100">
+              "Good things take time… and so does our story 🤍"
+            </div>
+          </div>
+        </div>
+
+        {/* love note */}
+        <div className="mt-2 rounded-lg bg-black/60 p-3 text-[10px] italic leading-snug text-rose-100">
+          🎂 Happy Birthday Misri ✨ — May your day be filled with love, joy and happiness 🤍 Wishing you all the love on
+          your special day and always 💞 Have a fantastic celebration full of unforgettable moments 🥳 Enjoy your day to
+          the fullest! 🎉
+        </div>
+
+        {/* middle grid */}
+        <div className="mt-2 grid grid-cols-4 gap-2">
+          {photos.slice(2, 6).map((src, i) => (
+            <div key={i} className="overflow-hidden rounded-lg border-2 border-amber-200/50">
+              <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-square w-full object-cover" />
+            </div>
+          ))}
+        </div>
+
+        {/* bottom row */}
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          {photos.slice(5, 8).map((src, i) => (
+            <div key={i} className="overflow-hidden rounded-lg border-2 border-amber-200/50">
+              <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-square w-full object-cover" />
+            </div>
+          ))}
+        </div>
+
+        {/* title */}
+        <div className="mt-3 rounded-lg bg-gradient-to-r from-rose-900/60 via-amber-900/40 to-rose-900/60 py-2 text-center">
+          <p className="font-serif text-2xl font-bold text-amber-200">Happy Birthday</p>
+          <p className="font-serif text-lg italic text-rose-300">Misritha 💖</p>
+        </div>
+      </div>
+
+      <div className="mt-5 flex justify-center gap-3">
+        <button
+          onClick={download}
+          className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-black shadow-glow transition hover:scale-105"
+          style={{ background: "var(--gradient-gold)" }}
+        >
+          <Download className="h-4 w-4" /> Download This Frame
+        </button>
+      </div>
+    </div>
+  );
+}
+
+
 
 function ForeverConfession() {
   const [revealed, setRevealed] = useState(false);
@@ -3963,6 +4071,10 @@ export function Dashboard() {
 
       <Section id="bdayframe" eyebrow="July 4 · Locked surprise 🎂" title="Birthday Photo Frame · For My Misri ✨">
         <BirthdayPhotoFrame />
+      </Section>
+
+      <Section id="craftframe" eyebrow="VK Craft style · handmade for you" title="Craft Birthday Collage Frame 🖼️💖">
+        <CraftCollageFrame />
       </Section>
 
       <Section id="foreverlove" eyebrow="From the deepest place in me" title="I Love You Forever, Misri 💞">
