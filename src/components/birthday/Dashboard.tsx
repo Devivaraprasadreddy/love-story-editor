@@ -1349,11 +1349,11 @@ function CinemaReel({ mode }: { mode: "teaser" | "trailer" }) {
 // Short 5–15s Telugu love song clips that play as the trailer/teaser bg score.
 // Hosted MP3s that allow CORS + autoplay after a user gesture.
 const LOVE_SCORE_TRACKS = [
-  { label: "Inkem Inkem Kaavaale · Geetha Govindam", ytId: "qzZxbgxOgKM" },
-  { label: "Samajavaragamana · Ala Vaikunthapurramuloo", ytId: "hOYUmYi2nU0" },
-  { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "qOSnnyZNHb0" },
-  { label: "Nee Kallalona · Tholi Prema", ytId: "FNb_ZBSp8nM" },
-  { label: "Oo Antava · Pushpa", ytId: "Ahd6f3FYwbI" },
+  { label: "Inkem Inkem Kaavaale · Geetha Govindam", ytId: "LPeZOE8ZIHI" },
+  { label: "Vachindamma · Geetha Govindam", ytId: "tflQ33g6I8I" },
+  { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "LOZNKZfiFUw" },
+  { label: "Nee Kannu Neeli Samudram · Uppena", ytId: "zZl7vDDN8Ek" },
+  { label: "Samajavaragamana · Ala Vaikunthapurramuloo", ytId: "hYFzyK9ExuM" },
 ];
 
 function TeaserTrailerReel() {
