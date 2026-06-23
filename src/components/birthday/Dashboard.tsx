@@ -3387,6 +3387,44 @@ function CraftCollageFrame() {
           ))}
         </div>
 
+        {/* Black & White vintage strip — classic timeless frame */}
+        <div className="relative mt-4">
+          <p
+            className="mb-2 text-center text-[10px] uppercase tracking-[0.5em] text-amber-100/80"
+            style={{ fontFamily: "'Great Vibes', cursive", letterSpacing: "0.35em", fontSize: 14 }}
+          >
+            ~ Timeless · Black & White ~
+          </p>
+          <div className="grid grid-cols-3 gap-3 rounded-md border-[3px] border-white/85 bg-[#0a0a0a] p-3 shadow-[0_4px_18px_rgba(0,0,0,0.7)]">
+            {[misriPortrait.url, meMisri.url, misriFestival.url].map((src, i) => (
+              <div
+                key={i}
+                className="relative overflow-hidden rounded-[2px] border-[2px] border-white/90 bg-black p-[3px] shadow-[0_2px_10px_rgba(255,255,255,0.08)]"
+                style={{ transform: `rotate(${(i - 1) * 1.2}deg)` }}
+              >
+                <img
+                  src={src}
+                  alt="Misri · B&W"
+                  crossOrigin="anonymous"
+                  className="aspect-[4/5] w-full object-cover object-top"
+                  style={{ filter: "grayscale(100%) contrast(1.05) brightness(0.98)" }}
+                />
+                <p
+                  className="mt-1 text-center text-[9px] italic text-white/85"
+                  style={{ fontFamily: "'Great Vibes', cursive", fontSize: 12 }}
+                >
+                  {["Grace", "Us", "Bliss"][i]}
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-center text-[10px] italic text-rose-200/80">
+            Some moments look most beautiful in black & white — pure, timeless, forever.
+          </p>
+        </div>
+
+
+
         {/* floral corners */}
         <div className="pointer-events-none absolute left-1 bottom-20 text-5xl" aria-hidden>🌸</div>
         <div className="pointer-events-none absolute right-1 bottom-20 text-5xl" aria-hidden>🌹</div>
