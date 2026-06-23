@@ -3183,98 +3183,249 @@ function BirthdayPhotoFrame() {
 // VK Craft Creations–style birthday collage frame for Misri.
 function CraftCollageFrame() {
   const frameRef = useRef<HTMLDivElement>(null);
-  const photos = [
+
+  // 17 portrait-ish photos for the gold grid (top: 3, then 4, then 4, then 5 bottom = 16, plus 1 hero variant)
+  const grid = [
     misriPortrait.url,
     misriFestival.url,
     misriDeloitteLaugh.url,
+    meMisri.url,
     misriChanviSelfie.url,
     misriBabyLove.url,
     misriPpt1.url,
     misriPpt2.url,
-    meMisri.url,
+    misriChicken.url,
+    misriDeloitteDay1.url,
+    misriDscHostel.url,
+    newPhoto5Deloitte.url,
+    newPhoto6Diet.url,
+    newPhoto1Chicken.url,
+    misriMall.url,
+    misriChild.url,
+    abhishekamPic1.url,
   ];
+
   const download = async () => {
     try {
       const html2canvas = (await import("html2canvas")).default;
       if (!frameRef.current) return;
-      const canvas = await html2canvas(frameRef.current, { backgroundColor: null, scale: 2, useCORS: true });
+      const canvas = await html2canvas(frameRef.current, {
+        backgroundColor: "#000",
+        scale: 2,
+        useCORS: true,
+      });
       const link = document.createElement("a");
-      link.download = "misri-craft-collage-frame.png";
+      link.download = "misritha-photo-frame.png";
       link.href = canvas.toDataURL("image/png");
       link.click();
     } catch {
       window.print();
     }
   };
+
+  const goldBorder =
+    "p-[3px] rounded-md bg-[linear-gradient(135deg,#f7e189,#c9962a_45%,#f3d271_75%,#7a5418)] shadow-[0_4px_14px_rgba(0,0,0,0.6)]";
+
   return (
     <div className="mx-auto max-w-3xl">
       <div
         ref={frameRef}
-        className="relative overflow-hidden rounded-[1.5rem] border-[10px] border-black p-5 shadow-glow"
-        style={{ background: "radial-gradient(ellipse at top, #1a0a1a, #050208 70%)" }}
+        className="relative overflow-hidden rounded-[8px] border-[14px] border-black p-5 md:p-7"
+        style={{
+          background:
+            "radial-gradient(ellipse at 20% 12%, rgba(255,215,128,0.10), transparent 55%), radial-gradient(ellipse at 80% 90%, rgba(255,180,200,0.06), transparent 60%), #050505",
+        }}
       >
-        {/* floral corners */}
-        <div className="pointer-events-none absolute left-2 top-2 text-2xl">🌸</div>
-        <div className="pointer-events-none absolute right-2 top-2 text-2xl">🦋</div>
-        <div className="pointer-events-none absolute bottom-2 left-2 text-2xl">🌹</div>
-        <div className="pointer-events-none absolute bottom-2 right-2 text-2xl">🌹</div>
+        {/* gold inner border */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-2 rounded-[6px]"
+          style={{ boxShadow: "inset 0 0 0 2px rgba(212,170,80,0.55), inset 0 0 0 4px rgba(0,0,0,0.9), inset 0 0 0 5px rgba(212,170,80,0.35)" }}
+        />
 
-        {/* top row · calendar + hero portrait + sticky note */}
-        <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-lg border border-amber-200/40 bg-white/95 p-2 text-center text-black">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-rose-600">July</p>
-            <div className="mt-1 grid grid-cols-7 gap-[2px] text-[8px] text-gray-700">
-              {["S","M","T","W","T","F","S"].map((d, idx) => <div key={`${d}-${idx}`} className="font-bold">{d}</div>)}
-              {/* July 1 2026 falls on a Wednesday — 3 empty leading cells */}
-              {Array.from({ length: 3 }).map((_, i) => <div key={`pad-${i}`} />)}
-              {Array.from({ length: 31 }).map((_, i) => (
-                <div key={i} className={i + 1 === 4 ? "rounded-full bg-rose-500 font-bold text-white" : ""}>{i + 1}</div>
+        {/* sparkle stars (decorative, pure CSS) */}
+        {Array.from({ length: 30 }).map((_, i) => (
+          <span
+            key={i}
+            className="pointer-events-none absolute text-amber-200"
+            style={{
+              left: `${(i * 53) % 100}%`,
+              top: `${(i * 37) % 100}%`,
+              fontSize: 6 + (i % 4) * 2,
+              opacity: 0.35 + (i % 4) * 0.15,
+              textShadow: "0 0 6px #fde68a",
+            }}
+          >
+            ✦
+          </span>
+        ))}
+
+        {/* TOP ROW · calendar + quote + dreamcatcher */}
+        <div className="relative grid grid-cols-12 gap-3">
+          {/* July calendar */}
+          <div className="col-span-5 text-amber-100">
+            <p
+              className="text-center font-serif text-3xl md:text-4xl"
+              style={{
+                fontFamily: "'Great Vibes', 'Allura', cursive",
+                background: "linear-gradient(180deg,#f8e29a,#c79a35)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                textShadow: "0 0 18px rgba(247,213,108,0.35)",
+              }}
+            >
+              July <span className="text-rose-300">♡</span>
+            </p>
+            <div className="mt-2 grid grid-cols-7 gap-[2px] text-center text-[10px] md:text-[11px]">
+              {["SUN","MON","TUE","WED","THU","FRI","SAT"].map((d, i) => (
+                <div key={d} className={`font-bold ${i === 0 ? "text-rose-400" : "text-amber-100/85"}`}>{d}</div>
               ))}
+              {/* July 1 2026 is Wednesday → 3 leading blanks */}
+              {Array.from({ length: 3 }).map((_, i) => <div key={`b-${i}`} />)}
+              {Array.from({ length: 31 }).map((_, i) => {
+                const day = i + 1;
+                if (day === 4) {
+                  return (
+                    <div key={day} className="relative flex items-center justify-center">
+                      <span className="absolute text-rose-500" style={{ fontSize: 22, lineHeight: 1 }}>❤</span>
+                      <span className="relative font-bold text-white">{day}</span>
+                    </div>
+                  );
+                }
+                return <div key={day} className="text-amber-50/90">{day}</div>;
+              })}
             </div>
-            <p className="mt-1 text-[8px] italic text-rose-600">💖 July 4 · Her Day</p>
           </div>
-          <div className="overflow-hidden rounded-lg border-2 border-amber-200/60">
-            <img src={photos[0]} alt="Misri" crossOrigin="anonymous" className="aspect-[3/4] w-full object-cover" />
+
+          {/* quote */}
+          <div className="col-span-4 text-center text-[11px] leading-snug text-amber-50/95 md:text-[13px]">
+            <p>You are</p>
+            <p className="font-serif italic text-amber-200" style={{ fontSize: "1.4em" }}>Beautiful</p>
+            <p>for who you are,</p>
+            <p className="font-serif italic text-amber-200" style={{ fontSize: "1.4em" }}>Brilliant</p>
+            <p>for your mind,</p>
+            <p>And <span className="font-serif italic text-amber-200" style={{ fontSize: "1.3em" }}>Loved</span> <span className="text-rose-300">♡</span></p>
+            <p>for your heart.</p>
+            <p className="mt-1 text-2xl text-rose-400" style={{ textShadow: "0 0 10px rgba(244,114,182,0.7)" }}>♡</p>
           </div>
-          <div className="flex flex-col gap-2">
-            <div className="overflow-hidden rounded-lg border-2 border-amber-200/60">
-              <img src={photos[1]} alt="Misri" crossOrigin="anonymous" className="aspect-square w-full object-cover" />
-            </div>
-            <div className="rounded-lg bg-amber-900/80 p-2 text-center text-[8px] italic text-amber-100">
-              "Good things take time… and so does our story 🤍"
-            </div>
+
+          {/* dreamcatcher */}
+          <div className="col-span-3 flex justify-center text-amber-300" aria-hidden>
+            <svg viewBox="0 0 120 180" className="h-28 w-auto md:h-36" fill="none" stroke="currentColor" strokeWidth="1.2">
+              <circle cx="60" cy="55" r="40" stroke="#e6c45a" />
+              <circle cx="60" cy="55" r="32" stroke="#e6c45a" opacity="0.65" />
+              {Array.from({ length: 12 }).map((_, i) => {
+                const a = (i / 12) * Math.PI * 2;
+                return <line key={i} x1="60" y1="55" x2={60 + Math.cos(a) * 38} y2={55 + Math.sin(a) * 38} stroke="#d4af50" opacity="0.55" />;
+              })}
+              {/* hanging feathers */}
+              {[40, 60, 80].map((x, i) => (
+                <g key={i}>
+                  <line x1={x} y1="95" x2={x} y2={140 + i * 8} stroke="#d4af50" />
+                  <path d={`M${x - 5} ${145 + i * 8} q5 10 10 0 q-5 18 -10 0 z`} fill="#e6c45a" />
+                </g>
+              ))}
+            </svg>
           </div>
         </div>
 
-        {/* love note */}
-        <div className="mt-2 rounded-lg bg-black/60 p-3 text-[10px] italic leading-snug text-rose-100">
-          🎂 Happy Birthday Misri ✨ — May your day be filled with love, joy and happiness 🤍 Wishing you all the love on
-          your special day and always 💞 Have a fantastic celebration full of unforgettable moments 🥳 Enjoy your day to
-          the fullest! 🎉
+        {/* MIDDLE: quote card + top photo strip */}
+        <div className="mt-3 grid grid-cols-12 gap-3">
+          {/* Never stop believing card */}
+          <div className="col-span-4 self-start rounded-md border border-amber-300/40 bg-black/70 p-3 text-center text-[10px] leading-snug text-amber-50/95 md:text-[11px]">
+            <p className="font-serif text-2xl italic text-amber-200">Never</p>
+            <p>stop believing in yourself, because you are capable of amazing things.</p>
+            <p className="mt-1">
+              Keep <span className="font-serif italic text-rose-300">shining</span>, keep smiling and never stop being you. <span className="text-rose-400">♡</span>
+            </p>
+          </div>
+
+          {/* top 3 photos */}
+          <div className="col-span-8 grid grid-cols-3 gap-2">
+            {grid.slice(0, 3).map((src, i) => (
+              <div key={i} className={goldBorder}>
+                <div className="overflow-hidden rounded-[3px] bg-black">
+                  <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* middle grid */}
+        {/* 4 cols row */}
         <div className="mt-2 grid grid-cols-4 gap-2">
-          {photos.slice(2, 6).map((src, i) => (
-            <div key={i} className="overflow-hidden rounded-lg border-2 border-amber-200/50">
-              <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-square w-full object-cover" />
+          {grid.slice(3, 7).map((src, i) => (
+            <div key={i} className={goldBorder}>
+              <div className="overflow-hidden rounded-[3px] bg-black">
+                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover" />
+              </div>
             </div>
           ))}
         </div>
 
-        {/* bottom row */}
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          {photos.slice(5, 8).map((src, i) => (
-            <div key={i} className="overflow-hidden rounded-lg border-2 border-amber-200/50">
-              <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-square w-full object-cover" />
+        {/* 4 cols row */}
+        <div className="mt-2 grid grid-cols-4 gap-2">
+          {grid.slice(7, 11).map((src, i) => (
+            <div key={i} className={goldBorder}>
+              <div className="overflow-hidden rounded-[3px] bg-black">
+                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover" />
+              </div>
             </div>
           ))}
         </div>
 
-        {/* title */}
-        <div className="mt-3 rounded-lg bg-gradient-to-r from-rose-900/60 via-amber-900/40 to-rose-900/60 py-2 text-center">
-          <p className="font-serif text-2xl font-bold text-amber-200">Happy Birthday</p>
-          <p className="font-serif text-lg italic text-rose-300">Misritha 💖</p>
+        {/* 5 cols bottom row */}
+        <div className="mt-2 grid grid-cols-5 gap-2">
+          {grid.slice(11, 16).map((src, i) => (
+            <div key={i} className={goldBorder}>
+              <div className="overflow-hidden rounded-[3px] bg-black">
+                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover" />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* floral corners */}
+        <div className="pointer-events-none absolute left-1 bottom-20 text-5xl" aria-hidden>🌸</div>
+        <div className="pointer-events-none absolute right-1 bottom-20 text-5xl" aria-hidden>🌹</div>
+        <div className="pointer-events-none absolute left-2 bottom-1 text-4xl" aria-hidden>🌷</div>
+        <div className="pointer-events-none absolute right-2 bottom-1 text-4xl" aria-hidden>💐</div>
+
+        {/* Title */}
+        <div className="relative mt-5 text-center">
+          <p
+            className="font-serif text-2xl md:text-4xl"
+            style={{
+              fontFamily: "'Great Vibes', 'Allura', cursive",
+              background: "linear-gradient(180deg,#f8e29a,#c79a35)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              textShadow: "0 0 14px rgba(247,213,108,0.35)",
+            }}
+          >
+            Happy Birthday <span className="text-rose-300">♡</span>
+          </p>
+          <p
+            className="mt-1 text-3xl md:text-5xl"
+            style={{
+              fontFamily: "'Great Vibes', 'Allura', cursive",
+              background: "linear-gradient(180deg,#ffb6c1,#d63384)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              textShadow: "0 0 18px rgba(244,114,182,0.45)",
+            }}
+          >
+            Misritha Jyothi Pothabathula
+          </p>
+          <p className="mt-3 text-[11px] leading-relaxed text-amber-50/95 md:text-[13px]">
+            You are not just a year older,
+            <br />
+            you are a year better, stronger and more beautiful than ever.
+            <br />
+            <span className="italic text-rose-300">Keep dreaming, keep achieving and keep inspiring everyone around you.</span>
+            <br />
+            The world is so lucky to have you in it. <span className="text-rose-400">♡</span>
+          </p>
         </div>
       </div>
 
