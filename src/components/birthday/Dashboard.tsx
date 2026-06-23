@@ -1450,6 +1450,20 @@ function TeaserTrailerReel() {
             />
           )}
         </div>
+        {musicOn && (
+          <p className="mt-2 text-center text-[10px] italic text-amber-100/70">
+            If it says "Video unavailable",{" "}
+            <a
+              href={`https://www.youtube.com/watch?v=${t.ytId}`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-rose-200 underline-offset-4 hover:underline"
+            >
+              open this song on YouTube ↗
+            </a>{" "}
+            and keep this tab playing the trailer.
+          </p>
+        )}
       </div>
     </div>
   );
