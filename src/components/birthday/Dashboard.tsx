@@ -3347,7 +3347,7 @@ function CraftCollageFrame() {
             {grid.slice(0, 3).map((src, i) => (
               <div key={i} className={goldBorder}>
                 <div className="overflow-hidden rounded-[3px] bg-black">
-                  <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover" />
+                  <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover object-top" />
                 </div>
               </div>
             ))}
@@ -3359,7 +3359,7 @@ function CraftCollageFrame() {
           {grid.slice(3, 7).map((src, i) => (
             <div key={i} className={goldBorder}>
               <div className="overflow-hidden rounded-[3px] bg-black">
-                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover" />
+                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover object-top" />
               </div>
             </div>
           ))}
@@ -3370,7 +3370,7 @@ function CraftCollageFrame() {
           {grid.slice(7, 11).map((src, i) => (
             <div key={i} className={goldBorder}>
               <div className="overflow-hidden rounded-[3px] bg-black">
-                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover" />
+                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover object-top" />
               </div>
             </div>
           ))}
@@ -3381,7 +3381,7 @@ function CraftCollageFrame() {
           {grid.slice(11, 16).map((src, i) => (
             <div key={i} className={goldBorder}>
               <div className="overflow-hidden rounded-[3px] bg-black">
-                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover" />
+                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover object-top" />
               </div>
             </div>
           ))}
