@@ -1349,11 +1349,13 @@ function CinemaReel({ mode }: { mode: "teaser" | "trailer" }) {
 // Short 5–15s Telugu love song clips that play as the trailer/teaser bg score.
 // Hosted MP3s that allow CORS + autoplay after a user gesture.
 const LOVE_SCORE_TRACKS = [
+  { label: "Yenti Yenti · Geetha Govindam", ytId: "rOOzQVKbS9M" },
+  { label: "Adiga Adiga · Ninnu Kori", ytId: "HVI5dn8jqYM" },
   { label: "Inkem Inkem Kaavaale · Geetha Govindam", ytId: "LPeZOE8ZIHI" },
   { label: "Vachindamma · Geetha Govindam", ytId: "tflQ33g6I8I" },
-  { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "LOZNKZfiFUw" },
   { label: "Nee Kannu Neeli Samudram · Uppena", ytId: "zZl7vDDN8Ek" },
   { label: "Samajavaragamana · Ala Vaikunthapurramuloo", ytId: "hYFzyK9ExuM" },
+  { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "LOZNKZfiFUw" },
 ];
 
 function TeaserTrailerReel() {
@@ -2588,11 +2590,11 @@ const NEW_HIGHLIGHTS: { kind: "image" | "video"; src: string; eyebrow: string; t
   { kind: "image", src: newPhoto5Deloitte.url, eyebrow: "Photo 5 · Deloitte office", title: "Her Deloitte office day 💼✨", caption: "Nee dream office lo nuvvu — aa frame chustunna prati saari, naa heart silent ga proud feel avtundhi." },
   { kind: "image", src: newPhoto6Diet.url, eyebrow: "Photo 6 · DIET Rajahmundry", title: "DIET · Rajahmundry days 📖🏫", caption: "Nuvvu fight chesina aa rojulu — ee gadi gadiloo nee hard work, nee patience daagi undi." },
   { kind: "video", src: newPhoto7NewYear.url, eyebrow: "Photo 7 · New Year reel", title: "Her New Year reel 🎆💫", caption: "Color, smile, vibe — antha okate frame lo. Replay this and tell me you don't smile." },
-  { kind: "image", src: meMisri.url, eyebrow: "Bonus · Us together", title: "Me & Misri — one frame 🤍", caption: "Same air, same smile, same heartbeat. Idhe naa favourite frame in the whole world." },
+  { kind: "video", src: classroomVideo.url, eyebrow: "Bonus · Us together", title: "Me & Misri — captured together 🎥🤍", caption: "Same air, same frame, same heartbeat. Aa silent capture — idhe naa life lo most precious 'us' moment." },
   { kind: "video", src: misriVideo1.url, eyebrow: "Little moment · 1", title: "Her tiny clip · 1 🎥", caption: "Chinna chinna clips — kani lopala manaa entire prema undi." },
   { kind: "video", src: misriVideo2.url, eyebrow: "Little moment · 2", title: "She captured my walking style 🚶‍♂️", caption: "Classroom lo silent ga nuvvu naa walking record chesav — adi naa life lo biggest compliment." },
   { kind: "video", src: misriVideo3.url, eyebrow: "Little moment · 3", title: "Her tiny clip · 3 🎥", caption: "Replay these — and feel what I feel every single day." },
-  { kind: "video", src: misriWalkingClassroom.url, eyebrow: "Bonus · classroom walk", title: "Her classroom walk clip 🎥📚", caption: "Aa silent capture — naa heart full ga nimputundi prati saari." },
+  { kind: "video", src: misriWalkingClassroom.url, eyebrow: "Bonus · New Year reel", title: "Her New Year reel 🎆💫", caption: "Aa vibe, aa smile, aa color — replay this and you'll smile every single time." },
   // Every real photo memory, surfaced here so nothing stays hidden.
   ...REAL_PHOTOS.map((p, i) => ({
     kind: (p.kind === "video" ? "video" : "image") as "image" | "video",
@@ -2634,7 +2636,7 @@ function RealMemories() {
               <h4 className="mt-1 font-serif text-base text-gradient-gold md:text-lg">{h.title}</h4>
             </div>
             {h.kind === "image" ? (
-              <img src={h.src} alt={h.title} loading="lazy" className="aspect-video w-full bg-black object-cover" />
+              <img src={h.src} alt={h.title} loading="lazy" className="aspect-video w-full bg-black object-contain" />
             ) : (
               <video src={`${h.src}#t=0.5`} controls playsInline preload="metadata" muted className="aspect-video w-full bg-black object-contain" />
             )}
@@ -2675,7 +2677,7 @@ function RealMemories() {
             onClick={() => setActive(i)}
             className="glass group relative overflow-hidden rounded-2xl text-left"
           >
-            <div className="relative aspect-square overflow-hidden">
+            <div className="relative aspect-square overflow-hidden bg-black">
               {p.kind === "video" ? (
                 <video
                   src={p.src}
@@ -2683,14 +2685,14 @@ function RealMemories() {
                   loop
                   playsInline
                   autoPlay
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                  className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-110"
                 />
               ) : (
                 <img
                   src={p.src}
                   alt={p.caption}
                   loading="lazy"
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                  className="h-full w-full object-contain transition duration-700 group-hover:scale-105"
                 />
               )}
               {p.kind === "video" && (
@@ -3345,7 +3347,7 @@ function CraftCollageFrame() {
             {grid.slice(0, 3).map((src, i) => (
               <div key={i} className={goldBorder}>
                 <div className="overflow-hidden rounded-[3px] bg-black">
-                  <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover" />
+                  <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover object-top" />
                 </div>
               </div>
             ))}
@@ -3357,7 +3359,7 @@ function CraftCollageFrame() {
           {grid.slice(3, 7).map((src, i) => (
             <div key={i} className={goldBorder}>
               <div className="overflow-hidden rounded-[3px] bg-black">
-                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover" />
+                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover object-top" />
               </div>
             </div>
           ))}
@@ -3368,7 +3370,7 @@ function CraftCollageFrame() {
           {grid.slice(7, 11).map((src, i) => (
             <div key={i} className={goldBorder}>
               <div className="overflow-hidden rounded-[3px] bg-black">
-                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover" />
+                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover object-top" />
               </div>
             </div>
           ))}
@@ -3379,11 +3381,49 @@ function CraftCollageFrame() {
           {grid.slice(11, 16).map((src, i) => (
             <div key={i} className={goldBorder}>
               <div className="overflow-hidden rounded-[3px] bg-black">
-                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover" />
+                <img src={src} alt="Misri" crossOrigin="anonymous" className="aspect-[4/5] w-full object-cover object-top" />
               </div>
             </div>
           ))}
         </div>
+
+        {/* Black & White vintage strip — classic timeless frame */}
+        <div className="relative mt-4">
+          <p
+            className="mb-2 text-center text-[10px] uppercase tracking-[0.5em] text-amber-100/80"
+            style={{ fontFamily: "'Great Vibes', cursive", letterSpacing: "0.35em", fontSize: 14 }}
+          >
+            ~ Timeless · Black & White ~
+          </p>
+          <div className="grid grid-cols-3 gap-3 rounded-md border-[3px] border-white/85 bg-[#0a0a0a] p-3 shadow-[0_4px_18px_rgba(0,0,0,0.7)]">
+            {[misriPortrait.url, meMisri.url, misriFestival.url].map((src, i) => (
+              <div
+                key={i}
+                className="relative overflow-hidden rounded-[2px] border-[2px] border-white/90 bg-black p-[3px] shadow-[0_2px_10px_rgba(255,255,255,0.08)]"
+                style={{ transform: `rotate(${(i - 1) * 1.2}deg)` }}
+              >
+                <img
+                  src={src}
+                  alt="Misri · B&W"
+                  crossOrigin="anonymous"
+                  className="aspect-[4/5] w-full object-cover object-top"
+                  style={{ filter: "grayscale(100%) contrast(1.05) brightness(0.98)" }}
+                />
+                <p
+                  className="mt-1 text-center text-[9px] italic text-white/85"
+                  style={{ fontFamily: "'Great Vibes', cursive", fontSize: 12 }}
+                >
+                  {["Grace", "Us", "Bliss"][i]}
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-center text-[10px] italic text-rose-200/80">
+            Some moments look most beautiful in black & white — pure, timeless, forever.
+          </p>
+        </div>
+
+
 
         {/* floral corners */}
         <div className="pointer-events-none absolute left-1 bottom-20 text-5xl" aria-hidden>🌸</div>
