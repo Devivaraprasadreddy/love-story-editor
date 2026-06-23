@@ -2677,7 +2677,7 @@ function RealMemories() {
             onClick={() => setActive(i)}
             className="glass group relative overflow-hidden rounded-2xl text-left"
           >
-            <div className="relative aspect-square overflow-hidden">
+            <div className="relative aspect-square overflow-hidden bg-black">
               {p.kind === "video" ? (
                 <video
                   src={p.src}
@@ -2685,14 +2685,14 @@ function RealMemories() {
                   loop
                   playsInline
                   autoPlay
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                  className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-110"
                 />
               ) : (
                 <img
                   src={p.src}
                   alt={p.caption}
                   loading="lazy"
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                  className="h-full w-full object-contain transition duration-700 group-hover:scale-105"
                 />
               )}
               {p.kind === "video" && (
