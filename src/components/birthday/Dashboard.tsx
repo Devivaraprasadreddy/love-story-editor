@@ -2636,7 +2636,7 @@ function RealMemories() {
               <h4 className="mt-1 font-serif text-base text-gradient-gold md:text-lg">{h.title}</h4>
             </div>
             {h.kind === "image" ? (
-              <img src={h.src} alt={h.title} loading="lazy" className="aspect-video w-full bg-black object-cover" />
+              <img src={h.src} alt={h.title} loading="lazy" className="aspect-video w-full bg-black object-contain" />
             ) : (
               <video src={`${h.src}#t=0.5`} controls playsInline preload="metadata" muted className="aspect-video w-full bg-black object-contain" />
             )}
