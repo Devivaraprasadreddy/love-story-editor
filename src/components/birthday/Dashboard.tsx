@@ -1404,15 +1404,14 @@ function TeaserTrailerReel() {
         </p>
       </div>
 
-      <CinemaReel mode={mode} />
-
-      <div className="mt-4 overflow-hidden rounded-2xl border border-amber-200/30 bg-gradient-to-br from-[#1a0613] via-[#2a0a1c] to-[#0a0410] p-4">
+      {/* Background score — ABOVE the reel so the audio is obvious and audible. */}
+      <div className="mb-4 overflow-hidden rounded-2xl border border-amber-200/30 bg-gradient-to-br from-[#1a0613] via-[#2a0a1c] to-[#0a0410] p-4">
         <div className="mb-3 flex flex-col items-center gap-1">
           <p className="text-[10px] uppercase tracking-[0.4em] text-amber-200/80">
-            🎶 Background Love Score
+            🎶 Background Love Score · Play me first
           </p>
           <p className="font-serif text-sm italic text-rose-200/90">
-            {musicOn ? `Now playing · ${t.label}` : "Pick a Telugu love song — it plays under the trailer"}
+            {musicOn ? `Now playing · ${t.label}` : "Tap any song below — it plays the audio while the reel rolls 🎶"}
           </p>
         </div>
         <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
@@ -1436,36 +1435,38 @@ function TeaserTrailerReel() {
             </button>
           )}
         </div>
-        {/* YouTube audio iframe — visible so YouTube counts as user-gestured playback. */}
+        {/* Visible YouTube player — user can press play inside it if browser blocks autoplay. */}
         <div
-          className={`overflow-hidden rounded-lg border border-white/10 transition-all ${musicOn ? "h-36 opacity-95" : "h-0 opacity-0"}`}
+          className={`overflow-hidden rounded-lg border border-white/10 transition-all ${musicOn ? "aspect-video opacity-95" : "h-0 opacity-0"}`}
           aria-hidden={!musicOn}
         >
           {musicOn && (
             <iframe
               key={mountKey}
               title={t.label}
-              src={`https://www.youtube.com/embed/${t.ytId}?autoplay=1&loop=1&playlist=${t.ytId}&rel=0&modestbranding=1&controls=1`}
-              allow="autoplay; encrypted-media"
+              src={`https://www.youtube.com/embed/${t.ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1`}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
               className="h-full w-full"
             />
           )}
         </div>
         {musicOn && (
-          <p className="mt-2 text-center text-[10px] italic text-amber-100/70">
-            If it says "Video unavailable",{" "}
+          <p className="mt-2 text-center text-[10px] italic text-amber-100/80">
+            🔊 If you don't hear it, tap ▶ inside the player above (browsers block silent autoplay).{" "}
             <a
               href={`https://www.youtube.com/watch?v=${t.ytId}`}
               target="_blank"
               rel="noreferrer"
               className="text-rose-200 underline-offset-4 hover:underline"
             >
-              open this song on YouTube ↗
-            </a>{" "}
-            and keep this tab playing the trailer.
+              Open on YouTube ↗
+            </a>
           </p>
         )}
       </div>
+
+      <CinemaReel mode={mode} />
     </div>
   );
 }
