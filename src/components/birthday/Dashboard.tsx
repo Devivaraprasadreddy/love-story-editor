@@ -1438,8 +1438,21 @@ function TeaserTrailerReel() {
         </p>
       </div>
 
-      {/* Hidden audio — guaranteed audible after the tap gesture. */}
-      <audio ref={audioRef} src={t.mp3} preload="auto" loop className="hidden" />
+      {/* YouTube player — guaranteed audible love song after the tap gesture.
+          Bensound MP3s were blocking hotlinking (CORS/403), so we use the same
+          proven YouTube iframe pattern that works in the Friendship section. */}
+      {musicOn && (
+        <div className="mb-4 overflow-hidden rounded-2xl border-2 border-rose-300/40 bg-black shadow-[0_25px_70px_-15px_rgba(244,114,182,0.6)] ring-2 ring-amber-200/20">
+          <iframe
+            key={`yt-${trackIdx}-${mountKey}`}
+            title={t.label}
+            src={`https://www.youtube.com/embed/${t.ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1`}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+            className="aspect-video w-full"
+          />
+        </div>
+      )}
 
       {/* Now-playing card with elevation */}
       <div className="mb-4 overflow-hidden rounded-2xl border border-amber-200/30 bg-gradient-to-br from-[#1a0613] via-[#2a0a1c] to-[#0a0410] p-4 shadow-[0_20px_60px_-15px_rgba(244,114,182,0.45)]">
@@ -1450,6 +1463,11 @@ function TeaserTrailerReel() {
           <p className="font-serif text-sm italic text-rose-200/90">
             {musicOn ? `♪ Now playing · ${t.label}` : "Tap any song below or just hit Teaser / Trailer 🎶"}
           </p>
+          {musicOn && (
+            <p className="text-[10px] italic text-amber-100/70">
+              🔊 Audio plays from the player above — unmute it if your browser muted autoplay
+            </p>
+          )}
         </div>
         <div className="mb-1 flex flex-wrap items-center justify-center gap-2">
           {LOVE_SCORE_TRACKS.map((track, i) => (
@@ -1468,13 +1486,13 @@ function TeaserTrailerReel() {
               onClick={stopMusic}
               className="rounded-full border border-amber-200/30 px-3 py-1 text-[10px] uppercase tracking-[0.15em] text-amber-100 hover:bg-white/10"
             >
-              ⏸ Pause
+              ⏸ Stop
             </button>
           )}
         </div>
         {musicOn && (
           <p className="mt-2 text-center text-[10px] italic text-amber-100/80">
-            🔊 Want the official music video too?{" "}
+            🔊 Open the official video?{" "}
             <a
               href={`https://www.youtube.com/watch?v=${t.ytId}`}
               target="_blank"
@@ -1486,6 +1504,7 @@ function TeaserTrailerReel() {
           </p>
         )}
       </div>
+
 
       <div className={`transition-transform duration-500 ${musicOn ? "scale-[1.01]" : ""}`}>
         <CinemaReel mode={mode} key={`${mode}-${mountKey}`} />
