@@ -1355,7 +1355,6 @@ const LOVE_SCORE_TRACKS = [
   { label: "Yenti Yenti · Geetha Govindam", ytId: "LOZNKZfiFUw" },
   { label: "Samajavaragamana · Ala Vaikunthapurramuloo", ytId: "Thf60JU8E98" },
   { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "2mDCVzruYzQ" },
-  { label: "Inkem Inkem Kaavaale · Geetha Govindam (lyrical)", ytId: "I8t0VJjEffk" },
 ];
 
 function TeaserTrailerReel() {
