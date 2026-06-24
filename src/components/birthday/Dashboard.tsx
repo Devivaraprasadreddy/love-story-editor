@@ -1377,32 +1377,17 @@ function TeaserTrailerReel() {
   const [musicOn, setMusicOn] = useState(false);
   const [trackIdx, setTrackIdx] = useState(0);
   const [mountKey, setMountKey] = useState(0);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
   const startMusic = (i?: number) => {
     const next = typeof i === "number" ? i : trackIdx;
     setTrackIdx(next);
     setMusicOn(true);
     setMountKey((k) => k + 1);
-    // Tiny delay so the <audio src> updates before play() is called.
-    setTimeout(() => {
-      const a = audioRef.current;
-      if (a) {
-        try {
-          a.volume = 0.85;
-          a.currentTime = 0;
-          void a.play();
-        } catch {}
-      }
-    }, 60);
   };
   const stopMusic = () => {
     setMusicOn(false);
-    const a = audioRef.current;
-    if (a) {
-      try { a.pause(); } catch {}
-    }
+    setMountKey((k) => k + 1);
   };
+
 
   const t = LOVE_SCORE_TRACKS[trackIdx];
 
