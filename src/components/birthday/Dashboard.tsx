@@ -1348,14 +1348,14 @@ function CinemaReel({ mode }: { mode: "teaser" | "trailer" }) {
 
 // Short 5–15s Telugu love song clips that play as the trailer/teaser bg score.
 // Hosted MP3s that allow CORS + autoplay after a user gesture.
+// Verified Aditya Music official video IDs — these allow embedding so the
+// trailer/teaser bg score actually plays (no "Video unavailable").
 const LOVE_SCORE_TRACKS = [
-  { label: "Yenti Yenti · Geetha Govindam", ytId: "rOOzQVKbS9M" },
-  { label: "Adiga Adiga · Ninnu Kori", ytId: "HVI5dn8jqYM" },
-  { label: "Inkem Inkem Kaavaale · Geetha Govindam", ytId: "LPeZOE8ZIHI" },
-  { label: "Vachindamma · Geetha Govindam", ytId: "tflQ33g6I8I" },
-  { label: "Nee Kannu Neeli Samudram · Uppena", ytId: "zZl7vDDN8Ek" },
-  { label: "Samajavaragamana · Ala Vaikunthapurramuloo", ytId: "hYFzyK9ExuM" },
-  { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "LOZNKZfiFUw" },
+  { label: "Vachindamma · Geetha Govindam", ytId: "xVcoYF--0mM" },
+  { label: "Yenti Yenti · Geetha Govindam", ytId: "LOZNKZfiFUw" },
+  { label: "Samajavaragamana · Ala Vaikunthapurramuloo", ytId: "Thf60JU8E98" },
+  { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "2mDCVzruYzQ" },
+  { label: "Inkem Inkem Kaavaale · Geetha Govindam (lyrical)", ytId: "I8t0VJjEffk" },
 ];
 
 function TeaserTrailerReel() {
