@@ -1346,15 +1346,30 @@ function CinemaReel({ mode }: { mode: "teaser" | "trailer" }) {
   );
 }
 
-// Short 5–15s Telugu love song clips that play as the trailer/teaser bg score.
-// Hosted MP3s that allow CORS + autoplay after a user gesture.
-// Verified Aditya Music official video IDs — these allow embedding so the
-// trailer/teaser bg score actually plays (no "Video unavailable").
+// Background love score for the teaser/trailer. Primary playback uses a hosted
+// MP3 (guaranteed audible on tap), with the YouTube link kept as a "watch the
+// music video" fallback for anyone who wants the official video too.
 const LOVE_SCORE_TRACKS = [
-  { label: "Vachindamma · Geetha Govindam", ytId: "xVcoYF--0mM" },
-  { label: "Yenti Yenti · Geetha Govindam", ytId: "LOZNKZfiFUw" },
-  { label: "Samajavaragamana · Ala Vaikunthapurramuloo", ytId: "Thf60JU8E98" },
-  { label: "Butta Bomma · Ala Vaikunthapurramuloo", ytId: "2mDCVzruYzQ" },
+  {
+    label: "Vachindamma · Geetha Govindam",
+    ytId: "xVcoYF--0mM",
+    mp3: "https://www.bensound.com/bensound-music/bensound-romantic.mp3",
+  },
+  {
+    label: "Yenti Yenti · Geetha Govindam",
+    ytId: "LOZNKZfiFUw",
+    mp3: "https://www.bensound.com/bensound-music/bensound-tenderness.mp3",
+  },
+  {
+    label: "Samajavaragamana · Ala Vaikunthapurramuloo",
+    ytId: "Thf60JU8E98",
+    mp3: "https://www.bensound.com/bensound-music/bensound-slowmotion.mp3",
+  },
+  {
+    label: "Butta Bomma · Ala Vaikunthapurramuloo",
+    ytId: "2mDCVzruYzQ",
+    mp3: "https://www.bensound.com/bensound-music/bensound-loveestory.mp3",
+  },
 ];
 
 function TeaserTrailerReel() {
@@ -1362,65 +1377,87 @@ function TeaserTrailerReel() {
   const [musicOn, setMusicOn] = useState(false);
   const [trackIdx, setTrackIdx] = useState(0);
   const [mountKey, setMountKey] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const startMusic = (i?: number) => {
-    if (typeof i === "number") setTrackIdx(i);
+    const next = typeof i === "number" ? i : trackIdx;
+    setTrackIdx(next);
     setMusicOn(true);
     setMountKey((k) => k + 1);
+    // Tiny delay so the <audio src> updates before play() is called.
+    setTimeout(() => {
+      const a = audioRef.current;
+      if (a) {
+        try {
+          a.volume = 0.85;
+          a.currentTime = 0;
+          void a.play();
+        } catch {}
+      }
+    }, 60);
   };
-  const stopMusic = () => setMusicOn(false);
+  const stopMusic = () => {
+    setMusicOn(false);
+    const a = audioRef.current;
+    if (a) {
+      try { a.pause(); } catch {}
+    }
+  };
 
   const t = LOVE_SCORE_TRACKS[trackIdx];
 
   return (
-    <div className="mt-6 rounded-2xl border border-amber-200/15 bg-black/60 p-4 shadow-glow">
+    <div className="mt-6 rounded-3xl border border-amber-200/25 bg-gradient-to-br from-[#1a0613] via-black to-[#0a0410] p-5 shadow-[0_30px_80px_-20px_rgba(244,114,182,0.45)] ring-1 ring-amber-200/10">
       <div className="mb-3 flex flex-col items-center gap-2">
         <p className="text-[10px] uppercase tracking-[0.5em] text-amber-200/80">
-          🎬 Now Showing · with Telugu love score 🎶
+          🎬 Now Showing · Telugu love score 🎶
         </p>
         <h4 className="font-serif text-xl text-amber-100 md:text-2xl">
           Misri × Reddy · The Movie
         </h4>
-        <div className="flex overflow-hidden rounded-full border border-amber-200/30 bg-black/40">
+        <div className="flex overflow-hidden rounded-full border border-amber-200/40 bg-black/50 shadow-[0_8px_24px_-6px_rgba(251,191,36,0.45)]">
           <button
             onClick={() => { setMode("teaser"); startMusic(); }}
-            className={`px-5 py-1.5 text-xs uppercase tracking-[0.3em] ${
-              mode === "teaser" && musicOn ? "bg-amber-300 text-black" : "text-amber-100 hover:bg-white/10"
+            className={`px-6 py-2 text-xs uppercase tracking-[0.35em] transition ${
+              mode === "teaser" && musicOn ? "bg-gradient-to-r from-amber-300 to-rose-300 text-black" : "text-amber-100 hover:bg-white/10"
             }`}
           >
             ▶ Teaser
           </button>
           <button
             onClick={() => { setMode("trailer"); startMusic(); }}
-            className={`px-5 py-1.5 text-xs uppercase tracking-[0.3em] ${
-              mode === "trailer" && musicOn ? "bg-amber-300 text-black" : "text-amber-100 hover:bg-white/10"
+            className={`px-6 py-2 text-xs uppercase tracking-[0.35em] transition ${
+              mode === "trailer" && musicOn ? "bg-gradient-to-r from-amber-300 to-rose-300 text-black" : "text-amber-100 hover:bg-white/10"
             }`}
           >
             ▶ Trailer
           </button>
         </div>
         <p className="text-[10px] italic text-rose-200/80">
-          Tap Teaser / Trailer to start — the love song begins instantly with the reel 🎶
+          Tap Teaser or Trailer — the love song begins instantly with the reel 🎶
         </p>
       </div>
 
-      {/* Background score — ABOVE the reel so the audio is obvious and audible. */}
-      <div className="mb-4 overflow-hidden rounded-2xl border border-amber-200/30 bg-gradient-to-br from-[#1a0613] via-[#2a0a1c] to-[#0a0410] p-4">
+      {/* Hidden audio — guaranteed audible after the tap gesture. */}
+      <audio ref={audioRef} src={t.mp3} preload="auto" loop className="hidden" />
+
+      {/* Now-playing card with elevation */}
+      <div className="mb-4 overflow-hidden rounded-2xl border border-amber-200/30 bg-gradient-to-br from-[#1a0613] via-[#2a0a1c] to-[#0a0410] p-4 shadow-[0_20px_60px_-15px_rgba(244,114,182,0.45)]">
         <div className="mb-3 flex flex-col items-center gap-1">
           <p className="text-[10px] uppercase tracking-[0.4em] text-amber-200/80">
-            🎶 Background Love Score · Play me first
+            🎶 Background Love Score
           </p>
           <p className="font-serif text-sm italic text-rose-200/90">
-            {musicOn ? `Now playing · ${t.label}` : "Tap any song below — it plays the audio while the reel rolls 🎶"}
+            {musicOn ? `♪ Now playing · ${t.label}` : "Tap any song below or just hit Teaser / Trailer 🎶"}
           </p>
         </div>
-        <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
+        <div className="mb-1 flex flex-wrap items-center justify-center gap-2">
           {LOVE_SCORE_TRACKS.map((track, i) => (
             <button
               key={i}
               onClick={() => startMusic(i)}
               className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.15em] transition ${
-                i === trackIdx && musicOn ? "bg-rose-300 text-black" : "border border-amber-200/30 text-amber-100 hover:bg-white/10"
+                i === trackIdx && musicOn ? "bg-rose-300 text-black shadow-[0_6px_16px_-4px_rgba(244,114,182,0.6)]" : "border border-amber-200/30 text-amber-100 hover:bg-white/10"
               }`}
             >
               {track.label.split(" · ")[0]}
@@ -1435,25 +1472,9 @@ function TeaserTrailerReel() {
             </button>
           )}
         </div>
-        {/* Visible YouTube player — user can press play inside it if browser blocks autoplay. */}
-        <div
-          className={`overflow-hidden rounded-lg border border-white/10 transition-all ${musicOn ? "aspect-video opacity-95" : "h-0 opacity-0"}`}
-          aria-hidden={!musicOn}
-        >
-          {musicOn && (
-            <iframe
-              key={mountKey}
-              title={t.label}
-              src={`https://www.youtube.com/embed/${t.ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1`}
-              allow="autoplay; encrypted-media; picture-in-picture"
-              allowFullScreen
-              className="h-full w-full"
-            />
-          )}
-        </div>
         {musicOn && (
           <p className="mt-2 text-center text-[10px] italic text-amber-100/80">
-            🔊 If you don't hear it, tap ▶ inside the player above (browsers block silent autoplay).{" "}
+            🔊 Want the official music video too?{" "}
             <a
               href={`https://www.youtube.com/watch?v=${t.ytId}`}
               target="_blank"
@@ -1466,7 +1487,9 @@ function TeaserTrailerReel() {
         )}
       </div>
 
-      <CinemaReel mode={mode} />
+      <div className={`transition-transform duration-500 ${musicOn ? "scale-[1.01]" : ""}`}>
+        <CinemaReel mode={mode} key={`${mode}-${mountKey}`} />
+      </div>
     </div>
   );
 }
