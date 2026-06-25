@@ -203,13 +203,33 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
   const [muted, setMuted] = useState(false);
   const [mp3Playing, setMp3Playing] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const boostedAudioRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
 
   const musicActive = step === "teaser" || step === "trailer" || step === "final";
   useBackgroundMusic(musicActive, muted);
 
+  const setupAudioBoost = (audio: HTMLAudioElement) => {
+    if (boostedAudioRef.current) return;
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    try {
+      const ctx = new AudioCtx();
+      const source = ctx.createMediaElementSource(audio);
+      const gain = ctx.createGain();
+      gain.gain.value = 2.35;
+      source.connect(gain).connect(ctx.destination);
+      boostedAudioRef.current = { ctx, gain };
+    } catch {
+      // If the browser blocks Web Audio routing, normal <audio> still works.
+    }
+  };
+
   const playLoveScore = () => {
     const audio = audioRef.current;
     if (!audio) return;
+    setupAudioBoost(audio);
+    boostedAudioRef.current?.ctx.resume().catch(() => undefined);
+    if (boostedAudioRef.current) boostedAudioRef.current.gain.gain.value = 2.35;
     audio.muted = false;
     audio.volume = 1;
     setMuted(false);
@@ -220,13 +240,14 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
     const audio = audioRef.current;
     if (!audio) return;
     audio.pause();
+    if (boostedAudioRef.current) boostedAudioRef.current.gain.gain.value = 0;
     setMp3Playing(false);
     setMuted(true);
   };
 
   const openStepWithMusic = (nextStep: Step) => {
     setStep(nextStep);
-    playLoveScore();
+    window.setTimeout(playLoveScore, 80);
   };
 
   const noLines = [
@@ -240,14 +261,6 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
       <GlowOrbs />
       <Stars count={120} />
       <FloatingHearts count={12} />
-      <audio
-        ref={audioRef}
-        src={SURPRISE_LOVE_SCORE_MP3}
-        loop
-        preload="auto"
-        onPlay={() => { setMp3Playing(true); setMuted(false); }}
-        onPause={() => setMp3Playing(false)}
-      />
       {musicActive && (
         <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-3xl border border-amber-200/40 bg-black/80 p-3 shadow-[0_20px_60px_rgba(244,114,182,0.35)] backdrop-blur md:bottom-5">
           <div className="mb-2 flex items-center justify-between gap-3">
@@ -262,13 +275,14 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
             </button>
           </div>
           <audio
+            ref={audioRef}
             src={SURPRISE_LOVE_SCORE_MP3}
             controls
             loop
             preload="auto"
             className="w-full"
-            onPlay={() => playLoveScore()}
-            onPause={() => pauseLoveScore()}
+            onPlay={() => { setupAudioBoost(audioRef.current!); boostedAudioRef.current?.ctx.resume().catch(() => undefined); setMp3Playing(true); setMuted(false); }}
+            onPause={() => setMp3Playing(false)}
             style={{ filter: "invert(0.9) hue-rotate(180deg)", colorScheme: "dark" }}
           />
         </div>
