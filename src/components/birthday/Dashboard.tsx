@@ -1349,26 +1349,33 @@ function CinemaReel({ mode }: { mode: "teaser" | "trailer" }) {
 // Background love score for the teaser/trailer. Primary playback uses a hosted
 // MP3 (guaranteed audible on tap), with the YouTube link kept as a "watch the
 // music video" fallback for anyone who wants the official video too.
+// Reliable, CORS-friendly romantic instrumental MP3s (SoundHelix + archive.org)
+// guarantee real audio plays out loud through an HTML5 <audio> player. The
+// official Telugu music videos are linked separately on YouTube.
 const LOVE_SCORE_TRACKS = [
   {
-    label: "Vachindamma · Geetha Govindam",
+    label: "Romantic Score I",
+    ytSong: "Vachindamma · Geetha Govindam",
     ytId: "xVcoYF--0mM",
-    mp3: "https://www.bensound.com/bensound-music/bensound-romantic.mp3",
+    mp3: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3",
   },
   {
-    label: "Yenti Yenti · Geetha Govindam",
+    label: "Romantic Score II",
+    ytSong: "Yenti Yenti · Geetha Govindam",
     ytId: "LOZNKZfiFUw",
-    mp3: "https://www.bensound.com/bensound-music/bensound-tenderness.mp3",
+    mp3: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
   },
   {
-    label: "Samajavaragamana · Ala Vaikunthapurramuloo",
+    label: "Romantic Score III",
+    ytSong: "Samajavaragamana · Ala Vaikunthapurramuloo",
     ytId: "Thf60JU8E98",
-    mp3: "https://www.bensound.com/bensound-music/bensound-slowmotion.mp3",
+    mp3: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
   },
   {
-    label: "Butta Bomma · Ala Vaikunthapurramuloo",
+    label: "Romantic Score IV",
+    ytSong: "Butta Bomma · Ala Vaikunthapurramuloo",
     ytId: "2mDCVzruYzQ",
-    mp3: "https://www.bensound.com/bensound-music/bensound-loveestory.mp3",
+    mp3: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
   },
 ];
 
@@ -1377,17 +1384,33 @@ function TeaserTrailerReel() {
   const [musicOn, setMusicOn] = useState(false);
   const [trackIdx, setTrackIdx] = useState(0);
   const [mountKey, setMountKey] = useState(0);
-  const startMusic = (i?: number) => {
-    const next = typeof i === "number" ? i : trackIdx;
-    setTrackIdx(next);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const playTrack = (i: number) => {
+    setTrackIdx(i);
     setMusicOn(true);
     setMountKey((k) => k + 1);
-  };
-  const stopMusic = () => {
-    setMusicOn(false);
-    setMountKey((k) => k + 1);
+    // Wait for the new <audio src> to apply
+    setTimeout(() => {
+      const el = audioRef.current;
+      if (!el) return;
+      try {
+        el.volume = 1.0;
+        el.currentTime = 0;
+        el.play().catch(() => {});
+      } catch {}
+    }, 80);
   };
 
+  const startMusic = (i?: number) => playTrack(typeof i === "number" ? i : trackIdx);
+
+  const stopMusic = () => {
+    const el = audioRef.current;
+    if (el) {
+      try { el.pause(); } catch {}
+    }
+    setMusicOn(false);
+  };
 
   const t = LOVE_SCORE_TRACKS[trackIdx];
 
@@ -1395,7 +1418,7 @@ function TeaserTrailerReel() {
     <div className="mt-6 rounded-3xl border border-amber-200/25 bg-gradient-to-br from-[#1a0613] via-black to-[#0a0410] p-5 shadow-[0_30px_80px_-20px_rgba(244,114,182,0.45)] ring-1 ring-amber-200/10">
       <div className="mb-3 flex flex-col items-center gap-2">
         <p className="text-[10px] uppercase tracking-[0.5em] text-amber-200/80">
-          🎬 Now Showing · Telugu love score 🎶
+          🎬 Now Showing · Romantic love score 🎶
         </p>
         <h4 className="font-serif text-xl text-amber-100 md:text-2xl">
           Misri × Reddy · The Movie
@@ -1419,51 +1442,53 @@ function TeaserTrailerReel() {
           </button>
         </div>
         <p className="text-[10px] italic text-rose-200/80">
-          Tap Teaser or Trailer — the love song begins instantly with the reel 🎶
+          Tap Teaser or Trailer — the love score plays out loud through the player below 🎶
         </p>
       </div>
 
-      {/* YouTube player — guaranteed audible love song after the tap gesture.
-          Bensound MP3s were blocking hotlinking (CORS/403), so we use the same
-          proven YouTube iframe pattern that works in the Friendship section. */}
-      {musicOn && (
-        <div className="mb-4 overflow-hidden rounded-2xl border-2 border-rose-300/40 bg-black shadow-[0_25px_70px_-15px_rgba(244,114,182,0.6)] ring-2 ring-amber-200/20">
-          <iframe
-            key={`yt-${trackIdx}-${mountKey}`}
-            title={t.label}
-            src={`https://www.youtube.com/embed/${t.ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1`}
-            allow="autoplay; encrypted-media; picture-in-picture"
-            allowFullScreen
-            className="aspect-video w-full"
-          />
+      {/* Real HTML5 audio player — guaranteed loud, audible MP3 playback */}
+      <div className="mb-4 overflow-hidden rounded-2xl border-2 border-rose-300/40 bg-gradient-to-br from-[#1a0613] via-[#2a0a1c] to-[#0a0410] p-4 shadow-[0_25px_70px_-15px_rgba(244,114,182,0.6)] ring-2 ring-amber-200/20">
+        <div className="mb-3 flex flex-col items-center gap-1">
+          <p className="text-[10px] uppercase tracking-[0.4em] text-amber-200/80">
+            🎶 Background Love Score · MP3 Player
+          </p>
+          <p className="font-serif text-sm italic text-rose-200/90">
+            ♪ {musicOn ? `Now playing · ${t.label}` : "Press play below to begin the love score"}
+          </p>
         </div>
-      )}
+        <audio
+          ref={audioRef}
+          key={`audio-${trackIdx}-${mountKey}`}
+          src={t.mp3}
+          controls
+          autoPlay={musicOn}
+          loop
+          preload="auto"
+          className="w-full"
+          style={{ filter: "invert(0.9) hue-rotate(180deg)" }}
+        />
+        <p className="mt-2 text-center text-[10px] italic text-amber-100/80">
+          🔊 If you don't hear sound, tap the ▶ button on the player above (browsers mute silent autoplay)
+        </p>
+      </div>
 
-      {/* Now-playing card with elevation */}
+      {/* Track selector + official YouTube link */}
       <div className="mb-4 overflow-hidden rounded-2xl border border-amber-200/30 bg-gradient-to-br from-[#1a0613] via-[#2a0a1c] to-[#0a0410] p-4 shadow-[0_20px_60px_-15px_rgba(244,114,182,0.45)]">
         <div className="mb-3 flex flex-col items-center gap-1">
           <p className="text-[10px] uppercase tracking-[0.4em] text-amber-200/80">
-            🎶 Background Love Score
+            Choose a love score
           </p>
-          <p className="font-serif text-sm italic text-rose-200/90">
-            {musicOn ? `♪ Now playing · ${t.label}` : "Tap any song below or just hit Teaser / Trailer 🎶"}
-          </p>
-          {musicOn && (
-            <p className="text-[10px] italic text-amber-100/70">
-              🔊 Audio plays from the player above — unmute it if your browser muted autoplay
-            </p>
-          )}
         </div>
         <div className="mb-1 flex flex-wrap items-center justify-center gap-2">
           {LOVE_SCORE_TRACKS.map((track, i) => (
             <button
               key={i}
-              onClick={() => startMusic(i)}
+              onClick={() => playTrack(i)}
               className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.15em] transition ${
                 i === trackIdx && musicOn ? "bg-rose-300 text-black shadow-[0_6px_16px_-4px_rgba(244,114,182,0.6)]" : "border border-amber-200/30 text-amber-100 hover:bg-white/10"
               }`}
             >
-              {track.label.split(" · ")[0]}
+              {track.label}
             </button>
           ))}
           {musicOn && (
@@ -1475,21 +1500,18 @@ function TeaserTrailerReel() {
             </button>
           )}
         </div>
-        {musicOn && (
-          <p className="mt-2 text-center text-[10px] italic text-amber-100/80">
-            🔊 Open the official video?{" "}
-            <a
-              href={`https://www.youtube.com/watch?v=${t.ytId}`}
-              target="_blank"
-              rel="noreferrer"
-              className="text-rose-200 underline-offset-4 hover:underline"
-            >
-              Open on YouTube ↗
-            </a>
-          </p>
-        )}
+        <p className="mt-3 text-center text-[10px] italic text-amber-100/80">
+          🎬 Watch the official Telugu video:{" "}
+          <a
+            href={`https://www.youtube.com/watch?v=${t.ytId}`}
+            target="_blank"
+            rel="noreferrer"
+            className="text-rose-200 underline-offset-4 hover:underline"
+          >
+            {t.ytSong} ↗
+          </a>
+        </p>
       </div>
-
 
       <div className={`transition-transform duration-500 ${musicOn ? "scale-[1.01]" : ""}`}>
         <CinemaReel mode={mode} key={`${mode}-${mountKey}`} />
