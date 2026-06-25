@@ -261,6 +261,15 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
       <GlowOrbs />
       <Stars count={120} />
       <FloatingHearts count={12} />
+      <audio
+        ref={audioRef}
+        src={SURPRISE_LOVE_SCORE_MP3}
+        crossOrigin="anonymous"
+        loop
+        preload="auto"
+        onPlay={() => { setMp3Playing(true); setMuted(false); }}
+        onPause={() => setMp3Playing(false)}
+      />
       {musicActive && (
         <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-3xl border border-amber-200/40 bg-black/80 p-3 shadow-[0_20px_60px_rgba(244,114,182,0.35)] backdrop-blur md:bottom-5">
           <div className="mb-2 flex items-center justify-between gap-3">
@@ -275,14 +284,13 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
             </button>
           </div>
           <audio
-            ref={audioRef}
             src={SURPRISE_LOVE_SCORE_MP3}
             controls
             loop
             preload="auto"
             className="w-full"
-            onPlay={() => { setupAudioBoost(audioRef.current!); boostedAudioRef.current?.ctx.resume().catch(() => undefined); setMp3Playing(true); setMuted(false); }}
-            onPause={() => setMp3Playing(false)}
+            onPlay={playLoveScore}
+            onPause={pauseLoveScore}
             style={{ filter: "invert(0.9) hue-rotate(180deg)", colorScheme: "dark" }}
           />
         </div>
