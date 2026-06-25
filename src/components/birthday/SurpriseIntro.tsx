@@ -17,7 +17,7 @@ const MELODY_NOTES = [
   [587.33, 0.55], [523.25, 0.55], [440.0, 1.65],
 ] as const;
 
-const SURPRISE_LOVE_SCORE_MP3 = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3";
+const SURPRISE_LOVE_SCORE_MP3 = "/misri-love-score.mp3";
 
 function useBackgroundMusic(active: boolean, muted: boolean) {
   const ctxRef = useRef<AudioContext | null>(null);
@@ -261,15 +261,6 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
       <GlowOrbs />
       <Stars count={120} />
       <FloatingHearts count={12} />
-      <audio
-        ref={audioRef}
-        src={SURPRISE_LOVE_SCORE_MP3}
-        crossOrigin="anonymous"
-        loop
-        preload="auto"
-        onPlay={() => { setMp3Playing(true); setMuted(false); }}
-        onPause={() => setMp3Playing(false)}
-      />
       {musicActive && (
         <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-3xl border border-amber-200/40 bg-black/80 p-3 shadow-[0_20px_60px_rgba(244,114,182,0.35)] backdrop-blur md:bottom-5">
           <div className="mb-2 flex items-center justify-between gap-3">
@@ -284,7 +275,9 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
             </button>
           </div>
           <audio
+            ref={audioRef}
             src={SURPRISE_LOVE_SCORE_MP3}
+            crossOrigin="anonymous"
             controls
             loop
             preload="auto"
