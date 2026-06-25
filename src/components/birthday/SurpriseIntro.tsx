@@ -17,6 +17,8 @@ const MELODY_NOTES = [
   [587.33, 0.55], [523.25, 0.55], [440.0, 1.65],
 ] as const;
 
+const SURPRISE_LOVE_SCORE_MP3 = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3";
+
 function useBackgroundMusic(active: boolean, muted: boolean) {
   const ctxRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
@@ -34,12 +36,12 @@ function useBackgroundMusic(active: boolean, muted: boolean) {
     ctxRef.current = ctx;
     const master = ctx.createGain();
     masterRef.current = master;
-    master.gain.value = muted ? 0 : 0.12;
+    master.gain.value = muted ? 0 : 0.45;
     master.connect(ctx.destination);
 
     // soft pad drone (A2 + E3) for emotional bed
     const pad = ctx.createGain();
-    pad.gain.value = 0.04;
+    pad.gain.value = 0.12;
     pad.connect(master);
     [110, 164.81].forEach((f) => {
       const o = ctx.createOscillator();
@@ -63,7 +65,7 @@ function useBackgroundMusic(active: boolean, muted: boolean) {
           osc.type = "triangle";
           osc.frequency.value = freq;
           g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(0.22, t + 0.05);
+          g.gain.exponentialRampToValueAtTime(0.65, t + 0.05);
           g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.95);
           osc.connect(g).connect(master);
           osc.start(t);
@@ -92,7 +94,7 @@ function useBackgroundMusic(active: boolean, muted: boolean) {
     const ctx = ctxRef.current;
     const master = masterRef.current;
     if (!ctx || !master) return;
-    master.gain.setTargetAtTime(muted ? 0 : 0.12, ctx.currentTime, 0.05);
+    master.gain.setTargetAtTime(muted ? 0 : 0.45, ctx.currentTime, 0.05);
   }, [muted]);
 }
 
@@ -199,9 +201,33 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
   const [trailerPercent, setTrailerPercent] = useState(100);
   const [noCount, setNoCount] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [mp3Playing, setMp3Playing] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const musicActive = step === "teaser" || step === "trailer" || step === "final";
   useBackgroundMusic(musicActive, muted);
+
+  const playLoveScore = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = false;
+    audio.volume = 1;
+    setMuted(false);
+    audio.play().then(() => setMp3Playing(true)).catch(() => setMp3Playing(false));
+  };
+
+  const pauseLoveScore = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.pause();
+    setMp3Playing(false);
+    setMuted(true);
+  };
+
+  const openStepWithMusic = (nextStep: Step) => {
+    setStep(nextStep);
+    playLoveScore();
+  };
 
   const noLines = [
     "No no Misri 😤 your surprise is waiting like a hero entry!",
@@ -214,15 +240,38 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
       <GlowOrbs />
       <Stars count={120} />
       <FloatingHearts count={12} />
+      <audio
+        ref={audioRef}
+        src={SURPRISE_LOVE_SCORE_MP3}
+        loop
+        preload="auto"
+        onPlay={() => { setMp3Playing(true); setMuted(false); }}
+        onPause={() => setMp3Playing(false)}
+      />
       {musicActive && (
-        <button
-          onClick={() => setMuted((m) => !m)}
-          className="fixed right-4 top-4 z-50 inline-flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 text-xs uppercase tracking-widest text-amber-100 backdrop-blur hover:bg-black/80"
-          aria-label={muted ? "Unmute background music" : "Mute background music"}
-        >
-          {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          {muted ? "Music off" : "Music on"}
-        </button>
+        <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-3xl border border-amber-200/40 bg-black/80 p-3 shadow-[0_20px_60px_rgba(244,114,182,0.35)] backdrop-blur md:bottom-5">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <p className="text-[10px] uppercase tracking-[0.28em] text-amber-100">Love score MP3 · speaker loud</p>
+            <button
+              onClick={mp3Playing ? pauseLoveScore : playLoveScore}
+              className="inline-flex items-center gap-2 rounded-full bg-amber-200 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black hover:bg-amber-100"
+              aria-label={mp3Playing ? "Pause background music" : "Play background music"}
+            >
+              {mp3Playing ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+              {mp3Playing ? "Playing" : "Play"}
+            </button>
+          </div>
+          <audio
+            src={SURPRISE_LOVE_SCORE_MP3}
+            controls
+            loop
+            preload="auto"
+            className="w-full"
+            onPlay={() => playLoveScore()}
+            onPause={() => pauseLoveScore()}
+            style={{ filter: "invert(0.9) hue-rotate(180deg)", colorScheme: "dark" }}
+          />
+        </div>
       )}
       <div className="relative z-10 mx-auto flex min-h-[calc(100vh-5rem)] max-w-5xl flex-col items-center justify-center text-center">
         <AnimatePresence mode="wait">
@@ -244,7 +293,7 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
               <Heart className="mx-auto h-12 w-12 text-rose-400" fill="currentColor" />
               <h2 className="mt-4 font-serif text-3xl text-gradient-gold">Small story first…</h2>
               <p className="mt-4 leading-relaxed text-muted-foreground">Once upon a time, one girl cared, prayed, fought, laughed, and unknowingly became the whole surprise. That girl is you. Now teaser time 🎬</p>
-              <button onClick={() => setStep("teaser")} className="mt-7 inline-flex items-center gap-2 rounded-full px-7 py-3 font-semibold text-primary-foreground shadow-glow" style={{ background: "var(--gradient-gold)" }}><Play className="h-4 w-4" /> Play teaser</button>
+               <button onClick={() => openStepWithMusic("teaser")} className="mt-7 inline-flex items-center gap-2 rounded-full px-7 py-3 font-semibold text-primary-foreground shadow-glow" style={{ background: "var(--gradient-gold)" }}><Play className="h-4 w-4" /> Play teaser</button>
             </motion.div>
           )}
 
@@ -266,7 +315,7 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
             <motion.div key="trailerChat" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="glass max-w-2xl rounded-3xl p-8 shadow-glow">
               <h2 className="font-serif text-3xl text-gradient-gold">Trailer ki ready aa? 😌</h2>
               <p className="mt-4 text-muted-foreground">Teaser is only warning. Trailer lo actual emotion, photos, friendship, and Reddy overaction full ga untundi.</p>
-              <button onClick={() => setStep("trailer")} className="mt-7 rounded-full px-7 py-3 font-semibold text-primary-foreground shadow-glow" style={{ background: "var(--gradient-gold)" }}>Yes, play trailer 🎞️</button>
+               <button onClick={() => openStepWithMusic("trailer")} className="mt-7 rounded-full px-7 py-3 font-semibold text-primary-foreground shadow-glow" style={{ background: "var(--gradient-gold)" }}>Yes, play trailer 🎞️</button>
             </motion.div>
           )}
 
@@ -304,7 +353,7 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
               <h2 className="mt-4 font-serif text-4xl text-gradient-gold">This is your real surprise…</h2>
               <p className="mt-4 leading-relaxed text-muted-foreground">But don't feel angry 😅 the surprise is on you, Misri. Every photo, every song, every quote, every answer — all made only for you.</p>
               <p className="mt-5 font-serif text-lg italic text-rose-100">“{ENDING_QUOTES[ENDING_QUOTES.length - 1]}”</p>
-              <button onClick={() => { saveReaction("final_surprise", { message: "Going to login after final popup" }); onDone(); }} className="mt-7 rounded-full px-7 py-3 font-semibold text-primary-foreground shadow-glow" style={{ background: "var(--gradient-gold)" }}>Okay, take me to login 🔐</button>
+               <button onClick={() => { pauseLoveScore(); saveReaction("final_surprise", { message: "Going to login after final popup" }); onDone(); }} className="mt-7 rounded-full px-7 py-3 font-semibold text-primary-foreground shadow-glow" style={{ background: "var(--gradient-gold)" }}>Okay, take me to login 🔐</button>
             </motion.div>
           )}
         </AnimatePresence>
