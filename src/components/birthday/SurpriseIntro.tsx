@@ -1,102 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, Heart, Play, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Download, Heart, Play, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { FloatingHearts, GlowOrbs, Stars } from "./Particles";
 import { FRAME_PHOTOS, TEASER_VIDEOS, TRAILER_VIDEOS, downloadMemoryVideo, sendResponseEmail } from "./downloadMedia";
 
 type Step = "ready" | "story" | "teaser" | "trailerChat" | "trailer" | "final";
 
-// Heartfelt Telugu-feel melodic loop (raga-inspired, A-minor pentatonic) played live
-// via Web Audio. Self-contained so teaser & trailer always have background music.
-const MELODY_NOTES = [
-  // freq (Hz), beat duration
-  [440.0, 0.55], [523.25, 0.55], [659.25, 0.55], [587.33, 1.1],
-  [523.25, 0.55], [440.0, 0.55], [392.0, 1.1],
-  [349.23, 0.55], [440.0, 0.55], [523.25, 0.55], [659.25, 1.1],
-  [587.33, 0.55], [523.25, 0.55], [440.0, 1.65],
-] as const;
-
-const SURPRISE_LOVE_SCORE_MP3 = "/misri-love-score.mp3";
-
-function useBackgroundMusic(active: boolean, muted: boolean) {
-  const ctxRef = useRef<AudioContext | null>(null);
-  const masterRef = useRef<GainNode | null>(null);
-  const stopRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => {
-    if (!active) {
-      stopRef.current?.();
-      stopRef.current = null;
-      return;
-    }
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    ctxRef.current = ctx;
-    const master = ctx.createGain();
-    masterRef.current = master;
-    master.gain.value = muted ? 0 : 0.45;
-    master.connect(ctx.destination);
-
-    // soft pad drone (A2 + E3) for emotional bed
-    const pad = ctx.createGain();
-    pad.gain.value = 0.12;
-    pad.connect(master);
-    [110, 164.81].forEach((f) => {
-      const o = ctx.createOscillator();
-      o.type = "sine";
-      o.frequency.value = f;
-      o.connect(pad);
-      o.start();
-      // store stop ref later via closure
-      (pad as unknown as { _oscs?: OscillatorNode[] })._oscs ??= [];
-      (pad as unknown as { _oscs?: OscillatorNode[] })._oscs!.push(o);
-    });
-
-    let cancelled = false;
-    const playLoop = async () => {
-      let t = ctx.currentTime + 0.1;
-      while (!cancelled) {
-        for (const [freq, dur] of MELODY_NOTES) {
-          if (cancelled) break;
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.value = freq;
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(0.65, t + 0.05);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.95);
-          osc.connect(g).connect(master);
-          osc.start(t);
-          osc.stop(t + dur);
-          t += dur;
-        }
-        // wait until current loop is mostly done
-        const wait = (t - ctx.currentTime) * 1000 - 200;
-        await new Promise((r) => setTimeout(r, Math.max(200, wait)));
-      }
-    };
-    playLoop();
-
-    stopRef.current = () => {
-      cancelled = true;
-      try {
-        (pad as unknown as { _oscs?: OscillatorNode[] })._oscs?.forEach((o) => o.stop());
-      } catch { /* noop */ }
-      ctx.close().catch(() => undefined);
-      masterRef.current = null;
-    };
-    return () => stopRef.current?.();
-  }, [active]);
-
-  useEffect(() => {
-    const ctx = ctxRef.current;
-    const master = masterRef.current;
-    if (!ctx || !master) return;
-    master.gain.setTargetAtTime(muted ? 0 : 0.45, ctx.currentTime, 0.05);
-  }, [muted]);
-}
+// Real Telugu love songs streamed via a hidden YouTube iframe so audio plays
+// out loud through the device speaker after the user's first click.
+// Teaser  → "Nuvvunte Chaley" – Andhra King Taluka (Anirudh / Ram Pothineni)
+// Trailer → "Feel My Love"    – Arya (Devi Sri Prasad / Allu Arjun)
+const LOVE_TRACKS: Record<"teaser" | "trailer" | "final", { id: string; title: string }> = {
+  teaser: { id: "riR3rcrYj3M", title: "Nuvvunte Chaley · Andhra King Taluka" },
+  trailer: { id: "F38CjUxfMUc", title: "Feel My Love · Arya" },
+  final: { id: "F38CjUxfMUc", title: "Feel My Love · Arya" },
+};
 
 const ENDING_QUOTES = [
   "Some friendships are not found — they are prayed for. You are mine, Misri. 🤍",
