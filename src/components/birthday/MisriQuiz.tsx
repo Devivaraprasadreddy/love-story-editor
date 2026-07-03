@@ -181,15 +181,8 @@ export function MisriQuiz() {
     } catch {
       /* quota */
     }
-    try {
-      await fetch(`https://formsubmit.co/ajax/${REDDY_EMAIL}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ subject: "Misri quiz answers 💌", message: emailBody }),
-      });
-    } catch {
-      /* email is best-effort */
-    }
+    // Answers are saved to Lovable Cloud (quiz_answers table) above — no email fallback needed.
+    void emailBody;
     setSubmitting(false);
     setDone(true);
   };
