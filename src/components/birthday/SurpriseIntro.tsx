@@ -1,102 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, Heart, Play, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Download, Heart, Play, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { FloatingHearts, GlowOrbs, Stars } from "./Particles";
 import { FRAME_PHOTOS, TEASER_VIDEOS, TRAILER_VIDEOS, downloadMemoryVideo, sendResponseEmail } from "./downloadMedia";
 
 type Step = "ready" | "story" | "teaser" | "trailerChat" | "trailer" | "final";
 
-// Heartfelt Telugu-feel melodic loop (raga-inspired, A-minor pentatonic) played live
-// via Web Audio. Self-contained so teaser & trailer always have background music.
-const MELODY_NOTES = [
-  // freq (Hz), beat duration
-  [440.0, 0.55], [523.25, 0.55], [659.25, 0.55], [587.33, 1.1],
-  [523.25, 0.55], [440.0, 0.55], [392.0, 1.1],
-  [349.23, 0.55], [440.0, 0.55], [523.25, 0.55], [659.25, 1.1],
-  [587.33, 0.55], [523.25, 0.55], [440.0, 1.65],
-] as const;
-
-const SURPRISE_LOVE_SCORE_MP3 = "/misri-love-score.mp3";
-
-function useBackgroundMusic(active: boolean, muted: boolean) {
-  const ctxRef = useRef<AudioContext | null>(null);
-  const masterRef = useRef<GainNode | null>(null);
-  const stopRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => {
-    if (!active) {
-      stopRef.current?.();
-      stopRef.current = null;
-      return;
-    }
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    ctxRef.current = ctx;
-    const master = ctx.createGain();
-    masterRef.current = master;
-    master.gain.value = muted ? 0 : 0.45;
-    master.connect(ctx.destination);
-
-    // soft pad drone (A2 + E3) for emotional bed
-    const pad = ctx.createGain();
-    pad.gain.value = 0.12;
-    pad.connect(master);
-    [110, 164.81].forEach((f) => {
-      const o = ctx.createOscillator();
-      o.type = "sine";
-      o.frequency.value = f;
-      o.connect(pad);
-      o.start();
-      // store stop ref later via closure
-      (pad as unknown as { _oscs?: OscillatorNode[] })._oscs ??= [];
-      (pad as unknown as { _oscs?: OscillatorNode[] })._oscs!.push(o);
-    });
-
-    let cancelled = false;
-    const playLoop = async () => {
-      let t = ctx.currentTime + 0.1;
-      while (!cancelled) {
-        for (const [freq, dur] of MELODY_NOTES) {
-          if (cancelled) break;
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.value = freq;
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(0.65, t + 0.05);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.95);
-          osc.connect(g).connect(master);
-          osc.start(t);
-          osc.stop(t + dur);
-          t += dur;
-        }
-        // wait until current loop is mostly done
-        const wait = (t - ctx.currentTime) * 1000 - 200;
-        await new Promise((r) => setTimeout(r, Math.max(200, wait)));
-      }
-    };
-    playLoop();
-
-    stopRef.current = () => {
-      cancelled = true;
-      try {
-        (pad as unknown as { _oscs?: OscillatorNode[] })._oscs?.forEach((o) => o.stop());
-      } catch { /* noop */ }
-      ctx.close().catch(() => undefined);
-      masterRef.current = null;
-    };
-    return () => stopRef.current?.();
-  }, [active]);
-
-  useEffect(() => {
-    const ctx = ctxRef.current;
-    const master = masterRef.current;
-    if (!ctx || !master) return;
-    master.gain.setTargetAtTime(muted ? 0 : 0.45, ctx.currentTime, 0.05);
-  }, [muted]);
-}
+// Real Telugu love songs streamed via a hidden YouTube iframe so audio plays
+// out loud through the device speaker after the user's first click.
+// Teaser  → "Nuvvunte Chaley" – Andhra King Taluka (Anirudh / Ram Pothineni)
+// Trailer → "Feel My Love"    – Arya (Devi Sri Prasad / Allu Arjun)
+const LOVE_TRACKS: Record<"teaser" | "trailer" | "final", { id: string; title: string }> = {
+  teaser: { id: "riR3rcrYj3M", title: "Nuvvunte Chaley · Andhra King Taluka" },
+  trailer: { id: "F38CjUxfMUc", title: "Feel My Love · Arya" },
+  final: { id: "F38CjUxfMUc", title: "Feel My Love · Arya" },
+};
 
 const ENDING_QUOTES = [
   "Some friendships are not found — they are prayed for. You are mine, Misri. 🤍",
@@ -200,54 +119,14 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
   const [teaserPercent, setTeaserPercent] = useState(90);
   const [trailerPercent, setTrailerPercent] = useState(100);
   const [noCount, setNoCount] = useState(0);
-  const [muted, setMuted] = useState(false);
-  const [mp3Playing, setMp3Playing] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const boostedAudioRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
-  const musicActive = step === "teaser" || step === "trailer" || step === "final";
-  useBackgroundMusic(musicActive, muted);
-
-  const setupAudioBoost = (audio: HTMLAudioElement) => {
-    if (boostedAudioRef.current) return;
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    try {
-      const ctx = new AudioCtx();
-      const source = ctx.createMediaElementSource(audio);
-      const gain = ctx.createGain();
-      gain.gain.value = 2.35;
-      source.connect(gain).connect(ctx.destination);
-      boostedAudioRef.current = { ctx, gain };
-    } catch {
-      // If the browser blocks Web Audio routing, normal <audio> still works.
-    }
-  };
-
-  const playLoveScore = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    setupAudioBoost(audio);
-    boostedAudioRef.current?.ctx.resume().catch(() => undefined);
-    if (boostedAudioRef.current) boostedAudioRef.current.gain.gain.value = 2.35;
-    audio.muted = false;
-    audio.volume = 1;
-    setMuted(false);
-    audio.play().then(() => setMp3Playing(true)).catch(() => setMp3Playing(false));
-  };
-
-  const pauseLoveScore = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.pause();
-    if (boostedAudioRef.current) boostedAudioRef.current.gain.gain.value = 0;
-    setMp3Playing(false);
-    setMuted(true);
-  };
+  const musicKey: "teaser" | "trailer" | "final" | null =
+    step === "teaser" ? "teaser" : step === "trailer" ? "trailer" : step === "final" ? "final" : null;
+  const currentTrack = musicKey ? LOVE_TRACKS[musicKey] : null;
 
   const openStepWithMusic = (nextStep: Step) => {
     setStep(nextStep);
-    window.setTimeout(playLoveScore, 80);
   };
 
   const noLines = [
@@ -261,32 +140,23 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
       <GlowOrbs />
       <Stars count={120} />
       <FloatingHearts count={12} />
-      {musicActive && (
-        <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-3xl border border-amber-200/40 bg-black/80 p-3 shadow-[0_20px_60px_rgba(244,114,182,0.35)] backdrop-blur md:bottom-5">
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="text-[10px] uppercase tracking-[0.28em] text-amber-100">Love score MP3 · speaker loud</p>
-            <button
-              onClick={mp3Playing ? pauseLoveScore : playLoveScore}
-              className="inline-flex items-center gap-2 rounded-full bg-amber-200 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black hover:bg-amber-100"
-              aria-label={mp3Playing ? "Pause background music" : "Play background music"}
-            >
-              {mp3Playing ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-              {mp3Playing ? "Playing" : "Play"}
-            </button>
-          </div>
-          <audio
-            ref={audioRef}
-            src={SURPRISE_LOVE_SCORE_MP3}
-            crossOrigin="anonymous"
-            controls
-            loop
-            preload="auto"
-            className="w-full"
-            onPlay={playLoveScore}
-            onPause={pauseLoveScore}
-            style={{ filter: "invert(0.9) hue-rotate(180deg)", colorScheme: "dark" }}
+      {currentTrack && (
+        <>
+          {/* Hidden YouTube audio – autoplays the love song for teaser/trailer.
+              Sits off-screen so it never blocks the Next / login buttons. */}
+          <iframe
+            ref={iframeRef}
+            key={currentTrack.id}
+            title={currentTrack.title}
+            src={`https://www.youtube.com/embed/${currentTrack.id}?autoplay=1&loop=1&playlist=${currentTrack.id}&controls=0&modestbranding=1&playsinline=1&rel=0`}
+            allow="autoplay; encrypted-media"
+            className="pointer-events-none fixed -left-[9999px] top-0 h-1 w-1 opacity-0"
+            aria-hidden
           />
-        </div>
+          <div className="pointer-events-none fixed left-1/2 top-3 z-40 -translate-x-1/2 rounded-full border border-amber-200/50 bg-black/70 px-4 py-1.5 text-[10px] uppercase tracking-[0.28em] text-amber-100 shadow-lg backdrop-blur">
+            ♪ Now playing · {currentTrack.title}
+          </div>
+        </>
       )}
       <div className="relative z-10 mx-auto flex min-h-[calc(100vh-5rem)] max-w-5xl flex-col items-center justify-center text-center">
         <AnimatePresence mode="wait">
@@ -368,7 +238,7 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
               <h2 className="mt-4 font-serif text-4xl text-gradient-gold">This is your real surprise…</h2>
               <p className="mt-4 leading-relaxed text-muted-foreground">But don't feel angry 😅 the surprise is on you, Misri. Every photo, every song, every quote, every answer — all made only for you.</p>
               <p className="mt-5 font-serif text-lg italic text-rose-100">“{ENDING_QUOTES[ENDING_QUOTES.length - 1]}”</p>
-               <button onClick={() => { pauseLoveScore(); saveReaction("final_surprise", { message: "Going to login after final popup" }); onDone(); }} className="mt-7 rounded-full px-7 py-3 font-semibold text-primary-foreground shadow-glow" style={{ background: "var(--gradient-gold)" }}>Okay, take me to login 🔐</button>
+               <button onClick={() => { setStep("ready"); saveReaction("final_surprise", { message: "Going to login after final popup" }); onDone(); }} className="mt-7 rounded-full px-7 py-3 font-semibold text-primary-foreground shadow-glow" style={{ background: "var(--gradient-gold)" }}>Okay, take me to login 🔐</button>
             </motion.div>
           )}
         </AnimatePresence>
