@@ -119,54 +119,14 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
   const [teaserPercent, setTeaserPercent] = useState(90);
   const [trailerPercent, setTrailerPercent] = useState(100);
   const [noCount, setNoCount] = useState(0);
-  const [muted, setMuted] = useState(false);
-  const [mp3Playing, setMp3Playing] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const boostedAudioRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
-  const musicActive = step === "teaser" || step === "trailer" || step === "final";
-  useBackgroundMusic(musicActive, muted);
-
-  const setupAudioBoost = (audio: HTMLAudioElement) => {
-    if (boostedAudioRef.current) return;
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    try {
-      const ctx = new AudioCtx();
-      const source = ctx.createMediaElementSource(audio);
-      const gain = ctx.createGain();
-      gain.gain.value = 2.35;
-      source.connect(gain).connect(ctx.destination);
-      boostedAudioRef.current = { ctx, gain };
-    } catch {
-      // If the browser blocks Web Audio routing, normal <audio> still works.
-    }
-  };
-
-  const playLoveScore = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    setupAudioBoost(audio);
-    boostedAudioRef.current?.ctx.resume().catch(() => undefined);
-    if (boostedAudioRef.current) boostedAudioRef.current.gain.gain.value = 2.35;
-    audio.muted = false;
-    audio.volume = 1;
-    setMuted(false);
-    audio.play().then(() => setMp3Playing(true)).catch(() => setMp3Playing(false));
-  };
-
-  const pauseLoveScore = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.pause();
-    if (boostedAudioRef.current) boostedAudioRef.current.gain.gain.value = 0;
-    setMp3Playing(false);
-    setMuted(true);
-  };
+  const musicKey: "teaser" | "trailer" | "final" | null =
+    step === "teaser" ? "teaser" : step === "trailer" ? "trailer" : step === "final" ? "final" : null;
+  const currentTrack = musicKey ? LOVE_TRACKS[musicKey] : null;
 
   const openStepWithMusic = (nextStep: Step) => {
     setStep(nextStep);
-    window.setTimeout(playLoveScore, 80);
   };
 
   const noLines = [
@@ -180,32 +140,23 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
       <GlowOrbs />
       <Stars count={120} />
       <FloatingHearts count={12} />
-      {musicActive && (
-        <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-3xl border border-amber-200/40 bg-black/80 p-3 shadow-[0_20px_60px_rgba(244,114,182,0.35)] backdrop-blur md:bottom-5">
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="text-[10px] uppercase tracking-[0.28em] text-amber-100">Love score MP3 · speaker loud</p>
-            <button
-              onClick={mp3Playing ? pauseLoveScore : playLoveScore}
-              className="inline-flex items-center gap-2 rounded-full bg-amber-200 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black hover:bg-amber-100"
-              aria-label={mp3Playing ? "Pause background music" : "Play background music"}
-            >
-              {mp3Playing ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-              {mp3Playing ? "Playing" : "Play"}
-            </button>
-          </div>
-          <audio
-            ref={audioRef}
-            src={SURPRISE_LOVE_SCORE_MP3}
-            crossOrigin="anonymous"
-            controls
-            loop
-            preload="auto"
-            className="w-full"
-            onPlay={playLoveScore}
-            onPause={pauseLoveScore}
-            style={{ filter: "invert(0.9) hue-rotate(180deg)", colorScheme: "dark" }}
+      {currentTrack && (
+        <>
+          {/* Hidden YouTube audio – autoplays the love song for teaser/trailer.
+              Sits off-screen so it never blocks the Next / login buttons. */}
+          <iframe
+            ref={iframeRef}
+            key={currentTrack.id}
+            title={currentTrack.title}
+            src={`https://www.youtube.com/embed/${currentTrack.id}?autoplay=1&loop=1&playlist=${currentTrack.id}&controls=0&modestbranding=1&playsinline=1&rel=0`}
+            allow="autoplay; encrypted-media"
+            className="pointer-events-none fixed -left-[9999px] top-0 h-1 w-1 opacity-0"
+            aria-hidden
           />
-        </div>
+          <div className="pointer-events-none fixed left-1/2 top-3 z-40 -translate-x-1/2 rounded-full border border-amber-200/50 bg-black/70 px-4 py-1.5 text-[10px] uppercase tracking-[0.28em] text-amber-100 shadow-lg backdrop-blur">
+            ♪ Now playing · {currentTrack.title}
+          </div>
+        </>
       )}
       <div className="relative z-10 mx-auto flex min-h-[calc(100vh-5rem)] max-w-5xl flex-col items-center justify-center text-center">
         <AnimatePresence mode="wait">
