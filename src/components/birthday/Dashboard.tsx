@@ -1976,24 +1976,11 @@ function GuestBook() {
       ...entries,
     ]);
     setSending(true);
-    try {
-      await fetch("https://formsubmit.co/ajax/devivaraprasadreddyk@gmail.com", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          name: name.trim(),
-          message: msg.trim(),
-          _subject: `💌 New message from ${name.trim()} on Misri's site`,
-          _template: "table",
-        }),
-      });
-      setSent(true);
-      setTimeout(() => setSent(false), 4000);
-    } catch {
-      /* network silently ignored — entry is still saved locally */
-    } finally {
-      setSending(false);
-    }
+    // Guest-book entries are stored locally; email delivery is disabled
+    // (FormSubmit.co activation link was returning 500).
+    setSent(true);
+    setTimeout(() => setSent(false), 4000);
+    setSending(false);
     setName("");
     setMsg("");
   };

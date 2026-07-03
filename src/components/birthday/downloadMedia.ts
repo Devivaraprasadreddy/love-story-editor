@@ -204,16 +204,10 @@ export async function downloadFriendshipFrame() {
   canvas.toBlob((blob) => blob && downloadBlob("misri-20-months-friendship-frame.png", blob), "image/png");
 }
 
-export async function sendResponseEmail(subject: string, response: Record<string, unknown>) {
-  try {
-    await fetch(`https://formsubmit.co/ajax/${REDDY_EMAIL}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ subject, ...response }),
-    });
-  } catch {
-    // Email is best-effort; Cloud/local saving still keeps the answer.
-  }
+export async function sendResponseEmail(_subject: string, _response: Record<string, unknown>) {
+  // Email delivery disabled — responses are stored in Lovable Cloud (surprise_responses table).
+  // FormSubmit.co required an activation link that was returning 500 on their side.
+  return;
 }
 
 function startSoftMusic(stream: MediaStream, duration: number) {
