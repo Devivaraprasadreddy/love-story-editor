@@ -238,7 +238,7 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
               <h2 className="mt-4 font-serif text-4xl text-gradient-gold">This is your real surprise…</h2>
               <p className="mt-4 leading-relaxed text-muted-foreground">But don't feel angry 😅 the surprise is on you, Misri. Every photo, every song, every quote, every answer — all made only for you.</p>
               <p className="mt-5 font-serif text-lg italic text-rose-100">“{ENDING_QUOTES[ENDING_QUOTES.length - 1]}”</p>
-               <button onClick={() => { pauseLoveScore(); saveReaction("final_surprise", { message: "Going to login after final popup" }); onDone(); }} className="mt-7 rounded-full px-7 py-3 font-semibold text-primary-foreground shadow-glow" style={{ background: "var(--gradient-gold)" }}>Okay, take me to login 🔐</button>
+               <button onClick={() => { setStep("ready"); saveReaction("final_surprise", { message: "Going to login after final popup" }); onDone(); }} className="mt-7 rounded-full px-7 py-3 font-semibold text-primary-foreground shadow-glow" style={{ background: "var(--gradient-gold)" }}>Okay, take me to login 🔐</button>
             </motion.div>
           )}
         </AnimatePresence>
