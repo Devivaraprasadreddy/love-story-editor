@@ -120,6 +120,40 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
   const [trailerPercent, setTrailerPercent] = useState(100);
   const [noCount, setNoCount] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const ytPlayerRef = useRef<any>(null);
+  const [ytReady, setYtReady] = useState(false);
+
+  // Load YouTube IFrame API once, so we can programmatically playVideo()
+  // from a user tap — this is what unlocks audio on mobile browsers where
+  // plain `autoplay=1` inside an iframe is blocked.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const w = window as any;
+    const init = () => {
+      if (!iframeRef.current || ytPlayerRef.current) return;
+      ytPlayerRef.current = new w.YT.Player(iframeRef.current, {
+        events: {
+          onReady: () => setYtReady(true),
+        },
+      });
+    };
+    if (w.YT && w.YT.Player) {
+      init();
+      return;
+    }
+    const existing = document.getElementById("yt-iframe-api");
+    if (!existing) {
+      const tag = document.createElement("script");
+      tag.id = "yt-iframe-api";
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.body.appendChild(tag);
+    }
+    const prev = w.onYouTubeIframeAPIReady;
+    w.onYouTubeIframeAPIReady = () => {
+      prev?.();
+      init();
+    };
+  }, []);
 
   const musicKey: "teaser" | "trailer" | "final" | null =
     step === "teaser" ? "teaser" : step === "trailer" ? "trailer" : step === "final" ? "final" : null;
@@ -127,6 +161,23 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
 
   const openStepWithMusic = (nextStep: Step) => {
     setStep(nextStep);
+    // Fire the play call synchronously in the click handler so mobile
+    // browsers treat it as a user-initiated audio start.
+    const key: "teaser" | "trailer" | "final" | null =
+      nextStep === "teaser" ? "teaser" : nextStep === "trailer" ? "trailer" : nextStep === "final" ? "final" : null;
+    if (!key) return;
+    const track = LOVE_TRACKS[key];
+    const player = ytPlayerRef.current;
+    if (player && ytReady && typeof player.loadVideoById === "function") {
+      try {
+        player.loadVideoById({ videoId: track.id });
+        player.unMute?.();
+        player.setVolume?.(100);
+        player.playVideo?.();
+      } catch {
+        /* ignored */
+      }
+    }
   };
 
   const noLines = [
