@@ -26,7 +26,7 @@ import { useLocalStorage } from "./useLocalStorage";
 import { FullStory } from "./FullStory";
 import { ChatStory } from "./ChatStory";
 import { MisriQuiz } from "./MisriQuiz";
-import { ABHISHEKAM_VIDEOS, FRAME_PHOTOS, TEASER_VIDEOS, TRAILER_VIDEOS, downloadFriendshipFrame, downloadMemoryVideo } from "./downloadMedia";
+import { ABHISHEKAM_VIDEOS, FRAME_PHOTOS, TEASER_VIDEOS, TRAILER_VIDEOS, downloadFriendshipFrame, downloadMemoryVideo, sendResponseEmail } from "./downloadMedia";
 import juiceBottle from "@/assets/juice_bottle.asset.json";
 import juiceCaps from "@/assets/juice_caps.asset.json";
 import misriPortrait from "@/assets/misri_portrait.asset.json";
@@ -1976,8 +1976,11 @@ function GuestBook() {
       ...entries,
     ]);
     setSending(true);
-    // Guest-book entries are stored locally; email delivery is disabled
-    // (FormSubmit.co activation link was returning 500).
+    await sendResponseEmail("Misri guest-book note 💌", {
+      name: name.trim(),
+      message: msg.trim(),
+      date: new Date().toISOString(),
+    });
     setSent(true);
     setTimeout(() => setSent(false), 4000);
     setSending(false);

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, Heart, Play, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -120,6 +120,40 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
   const [trailerPercent, setTrailerPercent] = useState(100);
   const [noCount, setNoCount] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const ytPlayerRef = useRef<any>(null);
+  const [ytReady, setYtReady] = useState(false);
+
+  // Load YouTube IFrame API once, so we can programmatically playVideo()
+  // from a user tap — this is what unlocks audio on mobile browsers where
+  // plain `autoplay=1` inside an iframe is blocked.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const w = window as any;
+    const init = () => {
+      if (!iframeRef.current || ytPlayerRef.current) return;
+      ytPlayerRef.current = new w.YT.Player(iframeRef.current, {
+        events: {
+          onReady: () => setYtReady(true),
+        },
+      });
+    };
+    if (w.YT && w.YT.Player) {
+      init();
+      return;
+    }
+    const existing = document.getElementById("yt-iframe-api");
+    if (!existing) {
+      const tag = document.createElement("script");
+      tag.id = "yt-iframe-api";
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.body.appendChild(tag);
+    }
+    const prev = w.onYouTubeIframeAPIReady;
+    w.onYouTubeIframeAPIReady = () => {
+      prev?.();
+      init();
+    };
+  }, []);
 
   const musicKey: "teaser" | "trailer" | "final" | null =
     step === "teaser" ? "teaser" : step === "trailer" ? "trailer" : step === "final" ? "final" : null;
@@ -127,6 +161,23 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
 
   const openStepWithMusic = (nextStep: Step) => {
     setStep(nextStep);
+    // Fire the play call synchronously in the click handler so mobile
+    // browsers treat it as a user-initiated audio start.
+    const key: "teaser" | "trailer" | "final" | null =
+      nextStep === "teaser" ? "teaser" : nextStep === "trailer" ? "trailer" : nextStep === "final" ? "final" : null;
+    if (!key) return;
+    const track = LOVE_TRACKS[key];
+    const player = ytPlayerRef.current;
+    if (player && ytReady && typeof player.loadVideoById === "function") {
+      try {
+        player.loadVideoById({ videoId: track.id });
+        player.unMute?.();
+        player.setVolume?.(100);
+        player.playVideo?.();
+      } catch {
+        /* ignored */
+      }
+    }
   };
 
   const noLines = [
@@ -140,23 +191,21 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
       <GlowOrbs />
       <Stars count={120} />
       <FloatingHearts count={12} />
+      {/* Persistent hidden YouTube iframe (mounted once). The IFrame API
+          controls it via ytPlayerRef so mobile browsers accept the
+          play call as part of the user's button tap. */}
+      <iframe
+        ref={iframeRef}
+        title="Misri love score"
+        src={`https://www.youtube.com/embed/${LOVE_TRACKS.teaser.id}?enablejsapi=1&controls=0&modestbranding=1&playsinline=1&rel=0`}
+        allow="autoplay; encrypted-media"
+        className="pointer-events-none fixed -left-[9999px] top-0 h-1 w-1 opacity-0"
+        aria-hidden
+      />
       {currentTrack && (
-        <>
-          {/* Hidden YouTube audio – autoplays the love song for teaser/trailer.
-              Sits off-screen so it never blocks the Next / login buttons. */}
-          <iframe
-            ref={iframeRef}
-            key={currentTrack.id}
-            title={currentTrack.title}
-            src={`https://www.youtube.com/embed/${currentTrack.id}?autoplay=1&loop=1&playlist=${currentTrack.id}&controls=0&modestbranding=1&playsinline=1&rel=0`}
-            allow="autoplay; encrypted-media"
-            className="pointer-events-none fixed -left-[9999px] top-0 h-1 w-1 opacity-0"
-            aria-hidden
-          />
-          <div className="pointer-events-none fixed left-1/2 top-3 z-40 -translate-x-1/2 rounded-full border border-amber-200/50 bg-black/70 px-4 py-1.5 text-[10px] uppercase tracking-[0.28em] text-amber-100 shadow-lg backdrop-blur">
-            ♪ Now playing · {currentTrack.title}
-          </div>
-        </>
+        <div className="pointer-events-none fixed left-1/2 top-3 z-40 -translate-x-1/2 rounded-full border border-amber-200/50 bg-black/70 px-4 py-1.5 text-[10px] uppercase tracking-[0.28em] text-amber-100 shadow-lg backdrop-blur">
+          ♪ Now playing · {currentTrack.title}
+        </div>
       )}
       <div className="relative z-10 mx-auto flex min-h-[calc(100vh-5rem)] max-w-5xl flex-col items-center justify-center text-center">
         <AnimatePresence mode="wait">

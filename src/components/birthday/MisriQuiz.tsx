@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Heart, ArrowRight, Check, Download, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { sendResponseEmail } from "./downloadMedia";
 
 type Q =
   | { id: string; type: "choice"; q: string; options: string[]; locked?: number }
@@ -181,8 +182,8 @@ export function MisriQuiz() {
     } catch {
       /* quota */
     }
-    // Answers are saved to Lovable Cloud (quiz_answers table) above — no email fallback needed.
-    void emailBody;
+    // Answers are saved to Lovable Cloud (quiz_answers table) above.
+    await sendResponseEmail("Misri quiz answers 💌", { ...payload, formatted: emailBody });
     setSubmitting(false);
     setDone(true);
   };
