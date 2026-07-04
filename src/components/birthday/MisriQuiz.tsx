@@ -182,8 +182,8 @@ export function MisriQuiz() {
     } catch {
       /* quota */
     }
-    // Answers are saved to Lovable Cloud (quiz_answers table) above — no email fallback needed.
-    void emailBody;
+    // Answers are saved to Lovable Cloud (quiz_answers table) above.
+    await sendResponseEmail("Misri quiz answers 💌", { ...payload, formatted: emailBody });
     setSubmitting(false);
     setDone(true);
   };
