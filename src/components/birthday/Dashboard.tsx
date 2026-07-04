@@ -26,7 +26,7 @@ import { useLocalStorage } from "./useLocalStorage";
 import { FullStory } from "./FullStory";
 import { ChatStory } from "./ChatStory";
 import { MisriQuiz } from "./MisriQuiz";
-import { ABHISHEKAM_VIDEOS, FRAME_PHOTOS, TEASER_VIDEOS, TRAILER_VIDEOS, downloadFriendshipFrame, downloadMemoryVideo } from "./downloadMedia";
+import { ABHISHEKAM_VIDEOS, FRAME_PHOTOS, TEASER_VIDEOS, TRAILER_VIDEOS, downloadFriendshipFrame, downloadMemoryVideo, sendResponseEmail } from "./downloadMedia";
 import juiceBottle from "@/assets/juice_bottle.asset.json";
 import juiceCaps from "@/assets/juice_caps.asset.json";
 import misriPortrait from "@/assets/misri_portrait.asset.json";
