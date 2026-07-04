@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, Heart, Play, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
