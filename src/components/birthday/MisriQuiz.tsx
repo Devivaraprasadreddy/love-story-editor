@@ -163,16 +163,31 @@ export function MisriQuiz() {
 
   const submit = async () => {
     setSubmitting(true);
+    const flat: Record<string, string> = {};
+    QUESTIONS.forEach((q, i) => {
+      flat[`Q${i + 1}. ${q.q}`] = answers[q.id] ?? "";
+    });
     const payload = {
       answers,
       submitted_at: new Date().toISOString(),
       user_agent: navigator.userAgent,
     };
-    const emailBody = Object.entries(answers)
-      .map(([k, v]) => `${QUESTIONS.find((q) => q.id === k)?.q ?? k}: ${v}`)
+    const emailBody = Object.entries(flat)
+      .map(([q, v]) => `${q}\n→ ${v}`)
       .join("\n\n");
+
+    // 1) Send email FIRST — so nothing else can block delivery.
     try {
-      // Best-effort save to Supabase; falls back silently to localStorage.
+      await sendResponseEmail("Misri quiz answers 💌", {
+        submitted_at: payload.submitted_at,
+        ...flat,
+        formatted: emailBody,
+      });
+    } catch (e) {
+      console.warn("[quiz] email failed", e);
+    }
+    // 2) Best-effort save to Cloud DB.
+    try {
       await supabase.from("quiz_answers" as never).insert(payload as never);
     } catch {
       /* table not ready — keep silent */
@@ -182,8 +197,6 @@ export function MisriQuiz() {
     } catch {
       /* quota */
     }
-    // Answers are saved to Lovable Cloud (quiz_answers table) above.
-    await sendResponseEmail("Misri quiz answers 💌", { ...payload, formatted: emailBody });
     setSubmitting(false);
     setDone(true);
   };
