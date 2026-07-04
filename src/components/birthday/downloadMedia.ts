@@ -204,10 +204,38 @@ export async function downloadFriendshipFrame() {
   canvas.toBlob((blob) => blob && downloadBlob("misri-20-months-friendship-frame.png", blob), "image/png");
 }
 
-export async function sendResponseEmail(_subject: string, _response: Record<string, unknown>) {
-  // Email delivery disabled — responses are stored in Lovable Cloud (surprise_responses table).
-  // FormSubmit.co required an activation link that was returning 500 on their side.
-  return;
+// Web3Forms free access key — no email activation needed.
+// Get your own key in 30 sec at https://web3forms.com (paste your Gmail,
+// they instantly email you an access_key). Then either replace the string
+// below or set VITE_WEB3FORMS_KEY in .env / Vercel env vars.
+const WEB3FORMS_ACCESS_KEY =
+  (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_WEB3FORMS_KEY) ||
+  "";
+
+export async function sendResponseEmail(subject: string, response: Record<string, unknown>) {
+  if (!WEB3FORMS_ACCESS_KEY) {
+    console.warn("[email] VITE_WEB3FORMS_KEY not set — skipping email, Cloud DB still saved.");
+    return;
+  }
+  try {
+    const message = Object.entries(response)
+      .map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v, null, 2) : v}`)
+      .join("\n\n");
+    await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject,
+        from_name: "Misri Birthday Site",
+        email: REDDY_EMAIL,
+        to: REDDY_EMAIL,
+        message,
+      }),
+    });
+  } catch (e) {
+    console.warn("[email] delivery failed, Cloud DB still saved:", e);
+  }
 }
 
 function startSoftMusic(stream: MediaStream, duration: number) {
