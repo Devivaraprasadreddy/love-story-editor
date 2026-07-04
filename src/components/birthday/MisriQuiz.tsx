@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Heart, ArrowRight, Check, Download, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { sendResponseEmail } from "./downloadMedia";
 
 type Q =
   | { id: string; type: "choice"; q: string; options: string[]; locked?: number }
