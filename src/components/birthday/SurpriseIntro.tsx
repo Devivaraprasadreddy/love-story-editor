@@ -191,23 +191,21 @@ export function SurpriseIntro({ onDone }: { onDone: () => void }) {
       <GlowOrbs />
       <Stars count={120} />
       <FloatingHearts count={12} />
+      {/* Persistent hidden YouTube iframe (mounted once). The IFrame API
+          controls it via ytPlayerRef so mobile browsers accept the
+          play call as part of the user's button tap. */}
+      <iframe
+        ref={iframeRef}
+        title="Misri love score"
+        src={`https://www.youtube.com/embed/${LOVE_TRACKS.teaser.id}?enablejsapi=1&controls=0&modestbranding=1&playsinline=1&rel=0`}
+        allow="autoplay; encrypted-media"
+        className="pointer-events-none fixed -left-[9999px] top-0 h-1 w-1 opacity-0"
+        aria-hidden
+      />
       {currentTrack && (
-        <>
-          {/* Hidden YouTube audio – autoplays the love song for teaser/trailer.
-              Sits off-screen so it never blocks the Next / login buttons. */}
-          <iframe
-            ref={iframeRef}
-            key={currentTrack.id}
-            title={currentTrack.title}
-            src={`https://www.youtube.com/embed/${currentTrack.id}?autoplay=1&loop=1&playlist=${currentTrack.id}&controls=0&modestbranding=1&playsinline=1&rel=0`}
-            allow="autoplay; encrypted-media"
-            className="pointer-events-none fixed -left-[9999px] top-0 h-1 w-1 opacity-0"
-            aria-hidden
-          />
-          <div className="pointer-events-none fixed left-1/2 top-3 z-40 -translate-x-1/2 rounded-full border border-amber-200/50 bg-black/70 px-4 py-1.5 text-[10px] uppercase tracking-[0.28em] text-amber-100 shadow-lg backdrop-blur">
-            ♪ Now playing · {currentTrack.title}
-          </div>
-        </>
+        <div className="pointer-events-none fixed left-1/2 top-3 z-40 -translate-x-1/2 rounded-full border border-amber-200/50 bg-black/70 px-4 py-1.5 text-[10px] uppercase tracking-[0.28em] text-amber-100 shadow-lg backdrop-blur">
+          ♪ Now playing · {currentTrack.title}
+        </div>
       )}
       <div className="relative z-10 mx-auto flex min-h-[calc(100vh-5rem)] max-w-5xl flex-col items-center justify-center text-center">
         <AnimatePresence mode="wait">
