@@ -210,7 +210,9 @@ export async function downloadFriendshipFrame() {
 // they instantly email you an access_key). Then either replace the string
 // below or set VITE_WEB3FORMS_KEY in .env / Vercel env vars.
 const WEB3FORMS_ACCESS_KEY =
-  (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_WEB3FORMS_KEY) ||
+  (typeof import.meta !== "undefined" &&
+    ((import.meta as any).env?.VITE_WEB3FORMS_KEY ||
+      (import.meta as any).env?.VITE_WEB3FORMS_ACCESS_KEY)) ||
   "";
 
 export async function sendResponseEmail(subject: string, response: Record<string, unknown>) {

@@ -23,7 +23,13 @@ function formatResponse(response: Record<string, unknown>) {
 export const sendSiteResponseEmail = createServerFn({ method: "POST" })
   .inputValidator((data) => payloadSchema.parse(data))
   .handler(async ({ data }) => {
-    const accessKey = process.env.WEB3FORMS_KEY || process.env.VITE_WEB3FORMS_KEY || "";
+    const accessKey =
+      process.env.WEB3FORMS_KEY ||
+      process.env.WEB3FORMS_ACCESS_KEY ||
+      process.env.VITE_WEB3FORMS_KEY ||
+      process.env.VITE_WEB3FORMS_ACCESS_KEY ||
+      process.env.vite_web3forms_key ||
+      "";
 
     if (!accessKey) {
       return { ok: false, reason: "missing_key" as const };
