@@ -167,8 +167,9 @@ export function MisriQuiz() {
     QUESTIONS.forEach((q, i) => {
       flat[`Q${i + 1}. ${q.q}`] = answers[q.id] ?? "";
     });
+    const finalAnswers = { ...answers };
     const payload = {
-      answers,
+      answers: finalAnswers,
       submitted_at: new Date().toISOString(),
       user_agent: navigator.userAgent,
     };
@@ -181,7 +182,7 @@ export function MisriQuiz() {
       await sendResponseEmail("Misri quiz answers 💌", {
         submitted_at: payload.submitted_at,
         ...flat,
-        formatted: emailBody,
+        "All quiz answers": emailBody,
       });
     } catch (e) {
       console.warn("[quiz] email failed", e);

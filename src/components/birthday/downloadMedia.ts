@@ -26,6 +26,7 @@ import newPhotoChanviMisritha from "@/assets/new_photo_4_chanvi_misritha.mov.ass
 import newPhotoDeloitte from "@/assets/new_photo_5_deloitte.jpg.asset.json";
 import newPhotoDiet from "@/assets/new_photo_6_diet.jpg.asset.json";
 import newPhotoNewYear from "@/assets/new_photo_7_newyear.mp4.asset.json";
+import { sendSiteResponseEmail } from "@/lib/email.functions";
 
 const REDDY_EMAIL = "devivaraprasadreddyk@gmail.com";
 
@@ -213,15 +214,23 @@ const WEB3FORMS_ACCESS_KEY =
   "";
 
 export async function sendResponseEmail(subject: string, response: Record<string, unknown>) {
+  try {
+    const serverResult = await sendSiteResponseEmail({ data: { subject, response } });
+    if (serverResult.ok) return;
+    console.warn(`[email] backend send skipped/failed: ${serverResult.reason}`);
+  } catch (e) {
+    console.warn("[email] backend delivery failed, trying browser fallback:", e);
+  }
+
   if (!WEB3FORMS_ACCESS_KEY) {
-    console.warn("[email] VITE_WEB3FORMS_KEY not set — skipping email, Cloud DB still saved.");
+    console.warn("[email] WEB3FORMS_KEY / VITE_WEB3FORMS_KEY not set — skipping email, Cloud DB still saved.");
     return;
   }
   try {
     const message = Object.entries(response)
       .map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v, null, 2) : v}`)
       .join("\n\n");
-    await fetch("https://api.web3forms.com/submit", {
+    const res = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
@@ -233,6 +242,10 @@ export async function sendResponseEmail(subject: string, response: Record<string
         message,
       }),
     });
+    const result = await res.json().catch(() => null);
+    if (!res.ok || result?.success === false) {
+      console.warn("[email] Web3Forms browser fallback failed:", result ?? res.statusText);
+    }
   } catch (e) {
     console.warn("[email] delivery failed, Cloud DB still saved:", e);
   }
