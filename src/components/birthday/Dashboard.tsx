@@ -1970,17 +1970,29 @@ function GuestBook() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !msg.trim()) return;
-    setEntries([
-      { id: crypto.randomUUID(), name: name.trim(), message: msg.trim(), date: new Date().toISOString() },
-      ...entries,
-    ]);
+    const cleanName = name.trim();
+    const cleanMsg = msg.trim();
+    if (!cleanName || !cleanMsg) return;
     setSending(true);
-    await sendResponseEmail("Misri guest-book note 💌", {
-      name: name.trim(),
-      message: msg.trim(),
-      date: new Date().toISOString(),
-    });
+    const date = new Date().toISOString();
+    // Send email FIRST so nothing can block delivery
+    try {
+      await sendResponseEmail("Misri guest-book note 💌", {
+        name: cleanName,
+        message: cleanMsg,
+        date,
+      });
+    } catch (err) {
+      console.warn("[guestbook] email failed:", err);
+    }
+    try {
+      setEntries([
+        { id: crypto.randomUUID(), name: cleanName, message: cleanMsg, date },
+        ...entries,
+      ]);
+    } catch (err) {
+      console.warn("[guestbook] local save failed:", err);
+    }
     setSent(true);
     setTimeout(() => setSent(false), 4000);
     setSending(false);
