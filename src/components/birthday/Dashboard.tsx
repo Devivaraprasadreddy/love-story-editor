@@ -3236,6 +3236,7 @@ function BirthdayPhotoFrame() {
 // VK Craft Creations–style birthday collage frame for Misri.
 function CraftCollageFrame() {
   const frameRef = useRef<HTMLDivElement>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   // 17 portrait-ish photos for the gold grid (top: 3, then 4, then 4, then 5 bottom = 16, plus 1 hero variant)
   const grid = [
@@ -3259,20 +3260,58 @@ function CraftCollageFrame() {
   ];
 
   const download = async () => {
+    if (isDownloading || !frameRef.current) return;
+
+    setIsDownloading(true);
     try {
       const html2canvas = (await import("html2canvas")).default;
-      if (!frameRef.current) return;
+
+      // Wait for every portrait to finish decoding before capturing. This avoids
+      // blank tiles when the frame is downloaded on a slower phone or Vercel.
+      const images = Array.from(frameRef.current.querySelectorAll("img"));
+      await Promise.all(
+        images.map(
+          (image) =>
+            new Promise<void>((resolve) => {
+              const finish = () => {
+                if (typeof image.decode === "function") {
+                  image.decode().catch(() => undefined).finally(resolve);
+                } else {
+                  resolve();
+                }
+              };
+              if (image.complete) {
+                if (image.naturalWidth > 0) finish();
+                else resolve();
+              }
+              else {
+                image.addEventListener("load", finish, { once: true });
+                image.addEventListener("error", () => resolve(), { once: true });
+              }
+            }),
+        ),
+      );
+
       const canvas = await html2canvas(frameRef.current, {
         backgroundColor: "#000",
         scale: 2,
         useCORS: true,
+        logging: false,
       });
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("The frame image could not be created.");
+
+      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.download = "misritha-photo-frame.png";
-      link.href = canvas.toDataURL("image/png");
+      link.download = "misritha-craft-birthday-frame-july-4.png";
+      link.href = url;
       link.click();
-    } catch {
-      window.print();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      console.error("Unable to download the birthday frame", error);
+      window.alert("The frame is still preparing. Please tap Download This Frame once more.");
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -3523,10 +3562,12 @@ function CraftCollageFrame() {
       <div className="mt-5 flex justify-center gap-3">
         <button
           onClick={download}
-          className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-black shadow-glow transition hover:scale-105"
+          disabled={isDownloading}
+          aria-busy={isDownloading}
+          className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-black shadow-glow transition hover:scale-105 disabled:cursor-wait disabled:opacity-70"
           style={{ background: "var(--gradient-gold)" }}
         >
-          <Download className="h-4 w-4" /> Download This Frame
+          <Download className="h-4 w-4" /> {isDownloading ? "Preparing Frame…" : "Download This Frame"}
         </button>
       </div>
     </div>
