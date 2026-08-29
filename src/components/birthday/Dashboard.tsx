@@ -3274,9 +3274,16 @@ function CraftCollageFrame() {
           (image) =>
             new Promise<void>((resolve) => {
               const finish = () => {
-                image.decode?.().catch(() => undefined).finally(resolve);
+                if (typeof image.decode === "function") {
+                  image.decode().catch(() => undefined).finally(resolve);
+                } else {
+                  resolve();
+                }
               };
-              if (image.complete && image.naturalWidth > 0) finish();
+              if (image.complete) {
+                if (image.naturalWidth > 0) finish();
+                else resolve();
+              }
               else {
                 image.addEventListener("load", finish, { once: true });
                 image.addEventListener("error", () => resolve(), { once: true });
