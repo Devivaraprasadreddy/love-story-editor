@@ -3236,7 +3236,7 @@ function BirthdayPhotoFrame() {
 // VK Craft Creations–style birthday collage frame for Misri.
 function CraftCollageFrame() {
   const frameRef = useRef<HTMLDivElement>(null);
-  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadingFormat, setDownloadingFormat] = useState<"png" | "jpg" | "jpeg" | null>(null);
 
   // 17 portrait-ish photos for the gold grid (top: 3, then 4, then 4, then 5 bottom = 16, plus 1 hero variant)
   const grid = [
@@ -3259,10 +3259,10 @@ function CraftCollageFrame() {
     abhishekamPic1.url,
   ];
 
-  const download = async () => {
-    if (isDownloading || !frameRef.current) return;
+  const download = async (format: "png" | "jpg" | "jpeg") => {
+    if (downloadingFormat || !frameRef.current) return;
 
-    setIsDownloading(true);
+    setDownloadingFormat(format);
     try {
       const html2canvas = (await import("html2canvas")).default;
 
@@ -3298,12 +3298,14 @@ function CraftCollageFrame() {
         useCORS: true,
         logging: false,
       });
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+      const mimeType = format === "png" ? "image/png" : "image/jpeg";
+      const quality = format === "png" ? undefined : 0.94;
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mimeType, quality));
       if (!blob) throw new Error("The frame image could not be created.");
 
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.download = "misritha-craft-birthday-frame-july-4.png";
+      link.download = `misritha-craft-birthday-frame-july-4.${format}`;
       link.href = url;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -3311,7 +3313,7 @@ function CraftCollageFrame() {
       console.error("Unable to download the birthday frame", error);
       window.alert("The frame is still preparing. Please tap Download This Frame once more.");
     } finally {
-      setIsDownloading(false);
+      setDownloadingFormat(null);
     }
   };
 
@@ -3559,16 +3561,20 @@ function CraftCollageFrame() {
         </div>
       </div>
 
-      <div className="mt-5 flex justify-center gap-3">
-        <button
-          onClick={download}
-          disabled={isDownloading}
-          aria-busy={isDownloading}
-          className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-black shadow-glow transition hover:scale-105 disabled:cursor-wait disabled:opacity-70"
-          style={{ background: "var(--gradient-gold)" }}
-        >
-          <Download className="h-4 w-4" /> {isDownloading ? "Preparing Frame…" : "Download This Frame"}
-        </button>
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
+        {(["png", "jpg", "jpeg"] as const).map((format) => (
+          <button
+            key={format}
+            onClick={() => download(format)}
+            disabled={Boolean(downloadingFormat)}
+            aria-busy={downloadingFormat === format}
+            className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-xs font-semibold uppercase tracking-wide text-black shadow-glow transition hover:scale-105 disabled:cursor-wait disabled:opacity-70 md:px-5 md:text-sm"
+            style={{ background: "var(--gradient-gold)" }}
+          >
+            <Download className="h-4 w-4" />
+            {downloadingFormat === format ? "Preparing…" : `Download ${format.toUpperCase()}`}
+          </button>
+        ))}
       </div>
     </div>
   );
