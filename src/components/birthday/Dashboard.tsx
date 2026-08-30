@@ -3264,54 +3264,58 @@ function CraftCollageFrame() {
 
     setDownloadingFormat(format);
     try {
-      const html2canvas = (await import("html2canvas")).default;
-
-      // Wait for every portrait to finish decoding before capturing. This avoids
-      // blank tiles when the frame is downloaded on a slower phone or Vercel.
-      const images = Array.from(frameRef.current.querySelectorAll("img"));
+      const frame = frameRef.current;
+      const { toBlob, toJpeg, toPng } = await import("html-to-image");
+      const images = Array.from(frame.querySelectorAll("img"));
       await Promise.all(
-        images.map(
-          (image) =>
-            new Promise<void>((resolve) => {
-              const finish = () => {
-                if (typeof image.decode === "function") {
-                  image.decode().catch(() => undefined).finally(resolve);
-                } else {
-                  resolve();
-                }
-              };
-              if (image.complete) {
-                if (image.naturalWidth > 0) finish();
-                else resolve();
-              }
-              else {
-                image.addEventListener("load", finish, { once: true });
-                image.addEventListener("error", () => resolve(), { once: true });
-              }
-            }),
-        ),
+        images.map(async (image) => {
+          if (!image.complete) {
+            await new Promise<void>((resolve) => {
+              const finish = () => resolve();
+              image.addEventListener("load", finish, { once: true });
+              image.addEventListener("error", finish, { once: true });
+              window.setTimeout(finish, 8000);
+            });
+          }
+          if (image.naturalWidth > 0 && typeof image.decode === "function") {
+            await image.decode().catch(() => undefined);
+          }
+        }),
       );
+      await document.fonts?.ready;
 
-      const canvas = await html2canvas(frameRef.current, {
-        backgroundColor: "#000",
-        scale: 2,
-        useCORS: true,
-        logging: false,
-      });
-      const mimeType = format === "png" ? "image/png" : "image/jpeg";
-      const quality = format === "png" ? undefined : 0.94;
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mimeType, quality));
+      const pixelRatio = Math.min(2, Math.max(1, 4096 / Math.max(frame.offsetWidth, frame.offsetHeight)));
+      const options = {
+        backgroundColor: "#050505",
+        cacheBust: true,
+        pixelRatio,
+        skipAutoScale: true,
+        skipFonts: true,
+      };
+      let blob: Blob | null = null;
+      try {
+        const dataUrl = format === "png"
+          ? await toPng(frame, options)
+          : await toJpeg(frame, { ...options, quality: 0.94 });
+        blob = await fetch(dataUrl).then((response) => response.blob());
+      } catch (primaryError) {
+        console.warn("Primary frame export failed; using blob fallback", primaryError);
+        blob = await toBlob(frame, options);
+      }
       if (!blob) throw new Error("The frame image could not be created.");
 
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.download = `misritha-craft-birthday-frame-july-4.${format}`;
       link.href = url;
+      link.rel = "noopener";
+      document.body.appendChild(link);
       link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10000);
     } catch (error) {
       console.error("Unable to download the birthday frame", error);
-      window.alert("The frame is still preparing. Please tap Download This Frame once more.");
+      window.alert("The frame could not be saved on this browser. Please try Chrome or Safari and tap Download once.");
     } finally {
       setDownloadingFormat(null);
     }
