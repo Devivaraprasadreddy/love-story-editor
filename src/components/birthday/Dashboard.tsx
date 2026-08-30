@@ -3264,44 +3264,142 @@ function CraftCollageFrame() {
 
     setDownloadingFormat(format);
     try {
-      const frame = frameRef.current;
-      const { toBlob, toJpeg, toPng } = await import("html-to-image");
-      const images = Array.from(frame.querySelectorAll("img"));
-      await Promise.all(
-        images.map(async (image) => {
-          if (!image.complete) {
-            await new Promise<void>((resolve) => {
-              const finish = () => resolve();
-              image.addEventListener("load", finish, { once: true });
-              image.addEventListener("error", finish, { once: true });
-              window.setTimeout(finish, 8000);
-            });
-          }
-          if (image.naturalWidth > 0 && typeof image.decode === "function") {
-            await image.decode().catch(() => undefined);
-          }
-        }),
-      );
-      await document.fonts?.ready;
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200;
+      canvas.height = 1700;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas is unavailable.");
 
-      const pixelRatio = Math.min(2, Math.max(1, 4096 / Math.max(frame.offsetWidth, frame.offsetHeight)));
-      const options = {
-        backgroundColor: "#050505",
-        cacheBust: true,
-        pixelRatio,
-        skipAutoScale: true,
-        skipFonts: true,
-      };
-      let blob: Blob | null = null;
-      try {
-        const dataUrl = format === "png"
-          ? await toPng(frame, options)
-          : await toJpeg(frame, { ...options, quality: 0.94 });
-        blob = await fetch(dataUrl).then((response) => response.blob());
-      } catch (primaryError) {
-        console.warn("Primary frame export failed; using blob fallback", primaryError);
-        blob = await toBlob(frame, options);
+      const loadPhoto = (src: string) => new Promise<HTMLImageElement | null>((resolve) => {
+        const image = new Image();
+        let settled = false;
+        const finish = (value: HTMLImageElement | null) => {
+          if (settled) return;
+          settled = true;
+          resolve(value);
+        };
+        image.crossOrigin = "anonymous";
+        image.onload = () => finish(image);
+        image.onerror = () => finish(null);
+        image.src = src;
+        window.setTimeout(() => finish(null), 10000);
+      });
+      const photos = await Promise.all(grid.slice(0, 16).map(loadPhoto));
+
+      const background = ctx.createRadialGradient(600, 300, 40, 600, 850, 1100);
+      background.addColorStop(0, "#271c0d");
+      background.addColorStop(0.42, "#090807");
+      background.addColorStop(1, "#020202");
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#d9ad46";
+      ctx.lineWidth = 13;
+      ctx.strokeRect(22, 22, 1156, 1656);
+      ctx.strokeStyle = "#6f511d";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(42, 42, 1116, 1616);
+
+      for (let i = 0; i < 85; i += 1) {
+        ctx.globalAlpha = 0.25 + (i % 4) * 0.14;
+        ctx.fillStyle = i % 3 === 0 ? "#f8de83" : i % 3 === 1 ? "#ef9bac" : "#ffffff";
+        ctx.beginPath();
+        ctx.arc(55 + ((i * 137) % 1090), 55 + ((i * 211) % 1580), 1.5 + (i % 3), 0, Math.PI * 2);
+        ctx.fill();
       }
+      ctx.globalAlpha = 1;
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f3d475";
+      ctx.font = "italic 700 72px Georgia";
+      ctx.fillText("July", 240, 135);
+      ctx.fillStyle = "#f4e6bd";
+      ctx.font = "700 24px Georgia";
+      ctx.fillText("HER BEAUTIFUL DAY", 240, 180);
+
+      const weekdays = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+      ctx.font = "700 17px Arial";
+      weekdays.forEach((day, index) => {
+        ctx.fillStyle = index === 0 ? "#ef718d" : "#eadcae";
+        ctx.fillText(day, 85 + index * 52, 225);
+      });
+      ctx.font = "18px Arial";
+      for (let day = 1; day <= 31; day += 1) {
+        const cell = day + 2;
+        const x = 85 + (cell % 7) * 52;
+        const y = 265 + Math.floor(cell / 7) * 40;
+        if (day === 4) {
+          ctx.fillStyle = "#d62f59";
+          ctx.beginPath();
+          ctx.arc(x, y - 6, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 19px Arial";
+        } else {
+          ctx.fillStyle = "#f5edd6";
+          ctx.font = "18px Arial";
+        }
+        ctx.fillText(String(day), x, y);
+      }
+
+      ctx.fillStyle = "#f7e7bc";
+      ctx.font = "italic 31px Georgia";
+      ctx.fillText("Beautiful for who you are,", 790, 160);
+      ctx.fillStyle = "#e8bd55";
+      ctx.font = "italic 700 39px Georgia";
+      ctx.fillText("Brilliant for your mind,", 790, 215);
+      ctx.fillStyle = "#f7e7bc";
+      ctx.font = "italic 31px Georgia";
+      ctx.fillText("and loved forever for your heart.", 790, 265);
+      ctx.fillStyle = "#ec7696";
+      ctx.font = "46px Georgia";
+      ctx.fillText("♡", 790, 320);
+
+      const drawCoverPhoto = (image: HTMLImageElement | null, x: number, y: number, width: number, height: number, monochrome = false) => {
+        ctx.fillStyle = "#d8ad4a";
+        ctx.fillRect(x - 7, y - 7, width + 14, height + 14);
+        ctx.fillStyle = "#050505";
+        ctx.fillRect(x - 2, y - 2, width + 4, height + 4);
+        if (!image) {
+          ctx.fillStyle = "#261c12";
+          ctx.fillRect(x, y, width, height);
+          ctx.fillStyle = "#e7c86a";
+          ctx.font = "700 24px Georgia";
+          ctx.fillText("Misri", x + width / 2, y + height / 2);
+          return;
+        }
+        const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+        const sourceWidth = width / scale;
+        const sourceHeight = height / scale;
+        const sourceX = Math.max(0, (image.naturalWidth - sourceWidth) / 2);
+        const sourceY = Math.max(0, Math.min(image.naturalHeight - sourceHeight, image.naturalHeight * 0.08));
+        ctx.save();
+        if (monochrome) ctx.filter = "grayscale(1) contrast(1.08)";
+        ctx.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, x, y, width, height);
+        ctx.restore();
+      };
+
+      photos.forEach((photo, index) => {
+        const column = index % 4;
+        const row = Math.floor(index / 4);
+        drawCoverPhoto(photo, 75 + column * 267, 405 + row * 240, 235, 205);
+      });
+
+      ctx.fillStyle = "#d8ad4a";
+      ctx.font = "700 18px Arial";
+      ctx.fillText("TIMELESS · BLACK & WHITE", 600, 1395);
+      [photos[0], photos[3], photos[14]].forEach((photo, index) => {
+        drawCoverPhoto(photo, 205 + index * 280, 1420, 230, 145, true);
+      });
+
+      ctx.fillStyle = "#f1d273";
+      ctx.font = "italic 700 49px Georgia";
+      ctx.fillText("Happy Birthday, Misritha Jyothi Pothabathula", 600, 1615);
+      ctx.fillStyle = "#ed9cad";
+      ctx.font = "italic 23px Georgia";
+      ctx.fillText("Keep dreaming, keep shining — I love you forever, Misri. ♡", 600, 1652);
+
+      const mimeType = format === "png" ? "image/png" : "image/jpeg";
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mimeType, 0.95));
       if (!blob) throw new Error("The frame image could not be created.");
 
       const url = URL.createObjectURL(blob);
@@ -3315,7 +3413,7 @@ function CraftCollageFrame() {
       window.setTimeout(() => URL.revokeObjectURL(url), 10000);
     } catch (error) {
       console.error("Unable to download the birthday frame", error);
-      window.alert("The frame could not be saved on this browser. Please try Chrome or Safari and tap Download once.");
+      window.alert("Download could not start. Please allow downloads for this site and try once more.");
     } finally {
       setDownloadingFormat(null);
     }
