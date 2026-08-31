@@ -3265,98 +3265,159 @@ function CraftCollageFrame() {
     setDownloadingFormat(format);
     try {
       const canvas = document.createElement("canvas");
-      canvas.width = 1200;
-      canvas.height = 1700;
+      // A4 portrait at a print-friendly 150 DPI. The export uses the same
+      // composition as the frame above instead of recreating a different,
+      // shortened version of it.
+      canvas.width = 1240;
+      canvas.height = 1754;
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error("Canvas is unavailable.");
 
-      const loadPhoto = (src: string) => new Promise<HTMLImageElement | null>((resolve) => {
-        const image = new Image();
-        let settled = false;
-        const finish = (value: HTMLImageElement | null) => {
-          if (settled) return;
-          settled = true;
-          resolve(value);
-        };
-        image.crossOrigin = "anonymous";
-        image.onload = () => finish(image);
-        image.onerror = () => finish(null);
-        image.src = src;
-        window.setTimeout(() => finish(null), 10000);
+      await document.fonts.ready;
+      const renderedImages = Array.from(frameRef.current.querySelectorAll<HTMLImageElement>("img"));
+      const loadPhoto = (image: HTMLImageElement) => new Promise<HTMLImageElement | null>((resolve) => {
+        if (image.complete && image.naturalWidth > 0) {
+          resolve(image);
+          return;
+        }
+        const finish = () => resolve(image.naturalWidth > 0 ? image : null);
+        image.addEventListener("load", finish, { once: true });
+        image.addEventListener("error", finish, { once: true });
+        window.setTimeout(finish, 10000);
       });
-      const photos = await Promise.all(grid.slice(0, 16).map(loadPhoto));
+      // The first 16 images are the colour photo grid; the final 3 are the
+      // visible black-and-white strip. Reusing the rendered images keeps the
+      // export on the same asset URLs that the visitor can already see.
+      const renderedPhotos = await Promise.all(renderedImages.map(loadPhoto));
+      const photos = renderedPhotos.slice(0, 16);
+      const timelessPhotos = renderedPhotos.slice(16, 19);
 
       const background = ctx.createRadialGradient(600, 300, 40, 600, 850, 1100);
-      background.addColorStop(0, "#271c0d");
+      background.addColorStop(0, "#1d160d");
       background.addColorStop(0.42, "#090807");
       background.addColorStop(1, "#020202");
       ctx.fillStyle = background;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "#d9ad46";
-      ctx.lineWidth = 13;
-      ctx.strokeRect(22, 22, 1156, 1656);
-      ctx.strokeStyle = "#6f511d";
+      ctx.strokeStyle = "#050505";
+      ctx.lineWidth = 34;
+      ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+      ctx.strokeStyle = "#d4aa50";
       ctx.lineWidth = 4;
-      ctx.strokeRect(42, 42, 1116, 1616);
+      ctx.strokeRect(42, 42, canvas.width - 84, canvas.height - 84);
+      ctx.strokeStyle = "#6f511d";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(52, 52, canvas.width - 104, canvas.height - 104);
 
-      for (let i = 0; i < 85; i += 1) {
+      for (let i = 0; i < 76; i += 1) {
         ctx.globalAlpha = 0.25 + (i % 4) * 0.14;
         ctx.fillStyle = i % 3 === 0 ? "#f8de83" : i % 3 === 1 ? "#ef9bac" : "#ffffff";
         ctx.beginPath();
-        ctx.arc(55 + ((i * 137) % 1090), 55 + ((i * 211) % 1580), 1.5 + (i % 3), 0, Math.PI * 2);
+        ctx.arc(55 + ((i * 137) % 1130), 55 + ((i * 211) % 1640), 1.5 + (i % 3), 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
 
+      const centerText = (text: string, x: number, y: number) => ctx.fillText(text, x, y);
+      const wrapText = (text: string, x: number, y: number, maxWidth: number, lineHeight: number) => {
+        const words = text.split(" ");
+        let line = "";
+        let lineY = y;
+        words.forEach((word, index) => {
+          const next = line ? `${line} ${word}` : word;
+          if (ctx.measureText(next).width > maxWidth && line) {
+            ctx.fillText(line, x, lineY);
+            line = word;
+            lineY += lineHeight;
+          } else {
+            line = next;
+          }
+          if (index === words.length - 1 && line) ctx.fillText(line, x, lineY);
+        });
+        return lineY;
+      };
+
       ctx.textAlign = "center";
       ctx.fillStyle = "#f3d475";
-      ctx.font = "italic 700 72px Georgia";
-      ctx.fillText("July", 240, 135);
+      ctx.font = "italic 700 64px 'Great Vibes', Georgia";
+      centerText("July ♡", 250, 125);
       ctx.fillStyle = "#f4e6bd";
-      ctx.font = "700 24px Georgia";
-      ctx.fillText("HER BEAUTIFUL DAY", 240, 180);
+      ctx.font = "700 20px Georgia";
+      centerText("HER BEAUTIFUL DAY", 250, 165);
 
       const weekdays = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-      ctx.font = "700 17px Arial";
+      ctx.font = "700 14px Arial";
       weekdays.forEach((day, index) => {
         ctx.fillStyle = index === 0 ? "#ef718d" : "#eadcae";
-        ctx.fillText(day, 85 + index * 52, 225);
+        centerText(day, 92 + index * 52, 205);
       });
-      ctx.font = "18px Arial";
+      ctx.font = "17px Arial";
       for (let day = 1; day <= 31; day += 1) {
         const cell = day + 2;
-        const x = 85 + (cell % 7) * 52;
-        const y = 265 + Math.floor(cell / 7) * 40;
+        const x = 92 + (cell % 7) * 52;
+        const y = 242 + Math.floor(cell / 7) * 34;
         if (day === 4) {
           ctx.fillStyle = "#d62f59";
           ctx.beginPath();
-          ctx.arc(x, y - 6, 22, 0, Math.PI * 2);
+          ctx.arc(x, y - 6, 20, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = "#ffffff";
-          ctx.font = "700 19px Arial";
+          ctx.font = "700 17px Arial";
         } else {
           ctx.fillStyle = "#f5edd6";
-          ctx.font = "18px Arial";
+          ctx.font = "17px Arial";
         }
-        ctx.fillText(String(day), x, y);
+        centerText(String(day), x, y);
       }
 
       ctx.fillStyle = "#f7e7bc";
-      ctx.font = "italic 31px Georgia";
-      ctx.fillText("Beautiful for who you are,", 790, 160);
+      ctx.font = "italic 29px Georgia";
+      centerText("You are", 730, 115);
+      ctx.font = "italic 700 42px 'Great Vibes', Georgia";
       ctx.fillStyle = "#e8bd55";
-      ctx.font = "italic 700 39px Georgia";
-      ctx.fillText("Brilliant for your mind,", 790, 215);
+      centerText("Beautiful", 730, 155);
+      ctx.font = "italic 24px Georgia";
       ctx.fillStyle = "#f7e7bc";
-      ctx.font = "italic 31px Georgia";
-      ctx.fillText("and loved forever for your heart.", 790, 265);
+      centerText("for who you are,", 730, 185);
+      ctx.fillStyle = "#e8bd55";
+      ctx.font = "italic 700 42px 'Great Vibes', Georgia";
+      centerText("Brilliant", 730, 225);
+      ctx.fillStyle = "#f7e7bc";
+      ctx.font = "italic 24px Georgia";
+      centerText("for your mind,", 730, 255);
+      ctx.fillStyle = "#e8bd55";
+      ctx.font = "italic 700 42px 'Great Vibes', Georgia";
+      centerText("Loved", 730, 295);
+      ctx.fillStyle = "#f7e7bc";
+      ctx.font = "italic 24px Georgia";
+      centerText("for your heart.", 730, 325);
       ctx.fillStyle = "#ec7696";
       ctx.font = "46px Georgia";
-      ctx.fillText("♡", 790, 320);
+      centerText("♡", 730, 375);
 
-      const drawCoverPhoto = (image: HTMLImageElement | null, x: number, y: number, width: number, height: number, monochrome = false) => {
+      // Small dreamcatcher motif from the on-page top-right decoration.
+      ctx.strokeStyle = "#d4af50";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(1060, 175, 54, 0, Math.PI * 2);
+      ctx.arc(1060, 175, 43, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 10; i += 1) {
+        const angle = (i / 10) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(1060, 175);
+        ctx.lineTo(1060 + Math.cos(angle) * 50, 175 + Math.sin(angle) * 50);
+        ctx.stroke();
+      }
+      [1028, 1060, 1092].forEach((x, i) => {
+        ctx.beginPath();
+        ctx.moveTo(x, 230);
+        ctx.lineTo(x, 300 + i * 18);
+        ctx.stroke();
+      });
+
+      const drawPhoto = (image: HTMLImageElement | null, x: number, y: number, width: number, height: number, monochrome = false) => {
         ctx.fillStyle = "#d8ad4a";
-        ctx.fillRect(x - 7, y - 7, width + 14, height + 14);
+        ctx.fillRect(x - 5, y - 5, width + 10, height + 10);
         ctx.fillStyle = "#050505";
         ctx.fillRect(x - 2, y - 2, width + 4, height + 4);
         if (!image) {
@@ -3364,39 +3425,80 @@ function CraftCollageFrame() {
           ctx.fillRect(x, y, width, height);
           ctx.fillStyle = "#e7c86a";
           ctx.font = "700 24px Georgia";
-          ctx.fillText("Misri", x + width / 2, y + height / 2);
+          centerText("Misri", x + width / 2, y + height / 2);
           return;
         }
         const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
         const sourceWidth = width / scale;
         const sourceHeight = height / scale;
-        const sourceX = Math.max(0, (image.naturalWidth - sourceWidth) / 2);
-        const sourceY = Math.max(0, Math.min(image.naturalHeight - sourceHeight, image.naturalHeight * 0.08));
         ctx.save();
-        if (monochrome) ctx.filter = "grayscale(1) contrast(1.08)";
-        ctx.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, x, y, width, height);
+        if (monochrome) ctx.filter = "grayscale(1) contrast(1.05) brightness(0.98)";
+        ctx.drawImage(image, (image.naturalWidth - sourceWidth) / 2, 0, sourceWidth, sourceHeight, x, y, width, height);
         ctx.restore();
       };
 
-      photos.forEach((photo, index) => {
-        const column = index % 4;
-        const row = Math.floor(index / 4);
-        drawCoverPhoto(photo, 75 + column * 267, 405 + row * 240, 235, 205);
-      });
+      // The visible middle card and its three-photo strip.
+      ctx.fillStyle = "rgba(0,0,0,0.78)";
+      ctx.strokeStyle = "rgba(212,170,80,0.75)";
+      ctx.lineWidth = 2;
+      ctx.fillRect(70, 410, 330, 188);
+      ctx.strokeRect(70, 410, 330, 188);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f1d273";
+      ctx.font = "italic 700 34px 'Great Vibes', Georgia";
+      centerText("Never", 235, 450);
+      ctx.fillStyle = "#fff7e5";
+      ctx.font = "16px Georgia";
+      wrapText("stop believing in yourself, because you are capable of amazing things.", 235, 480, 285, 22);
+      ctx.font = "italic 15px Georgia";
+      wrapText("Keep shining, keep smiling and never stop being you. ♡", 235, 550, 285, 22);
 
-      ctx.fillStyle = "#d8ad4a";
-      ctx.font = "700 18px Arial";
-      ctx.fillText("TIMELESS · BLACK & WHITE", 600, 1395);
-      [photos[0], photos[3], photos[14]].forEach((photo, index) => {
-        drawCoverPhoto(photo, 205 + index * 280, 1420, 230, 145, true);
+      const topPhotoWidth = 205;
+      [0, 1, 2].forEach((index) => drawPhoto(photos[index] ?? null, 435 + index * 240, 410, topPhotoWidth, 170));
+
+      // Four rows from the visible frame: 4 + 4 + 5 photos, plus the first 3 above.
+      const rowFourWidth = 235;
+      [3, 7].forEach((start, row) => {
+        for (let column = 0; column < 4; column += 1) {
+          drawPhoto(photos[start + column] ?? null, 70 + column * 280, 615 + row * 205, rowFourWidth, 165);
+        }
       });
+      for (let column = 0; column < 5; column += 1) {
+        drawPhoto(photos[11 + column] ?? null, 70 + column * 222, 1025, 185, 145);
+      }
+
+      // This strip was missing from the old exporter, even though it is part
+      // of the visible frame.
+      ctx.fillStyle = "#d8ad4a";
+      ctx.font = "14px 'Great Vibes', Georgia";
+      centerText("~ Timeless · Black & White ~", 620, 1205);
+      ctx.fillStyle = "#0a0a0a";
+      ctx.fillRect(70, 1225, 1100, 260);
+      ctx.strokeStyle = "#f5f5f5";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(70, 1225, 1100, 260);
+      [0, 1, 2].forEach((index) => {
+        drawPhoto(timelessPhotos[index] ?? photos[[0, 3, 6][index]] ?? null, 105 + index * 365, 1260, 300, 185, true);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "italic 17px 'Great Vibes', Georgia";
+        centerText(["Grace", "Us", "Bliss"][index], 255 + index * 365, 1470);
+      });
+      ctx.fillStyle = "#f3d8df";
+      ctx.font = "italic 16px Georgia";
+      centerText("Some moments look most beautiful in black & white — pure, timeless, forever.", 620, 1515);
 
       ctx.fillStyle = "#f1d273";
-      ctx.font = "italic 700 49px Georgia";
-      ctx.fillText("Happy Birthday, Misritha Jyothi Pothabathula", 600, 1615);
+      ctx.font = "italic 700 39px 'Great Vibes', Georgia";
+      centerText("Happy Birthday ♡", 620, 1580);
       ctx.fillStyle = "#ed9cad";
-      ctx.font = "italic 23px Georgia";
-      ctx.fillText("Keep dreaming, keep shining — I love you forever, Misri. ♡", 600, 1652);
+      ctx.font = "italic 700 46px 'Great Vibes', Georgia";
+      centerText("Misritha Jyothi Pothabathula", 620, 1630);
+      ctx.fillStyle = "#fff4df";
+      ctx.font = "15px Georgia";
+      wrapText("You are not just a year older, you are a year better, stronger and more beautiful than ever.", 620, 1665, 1030, 22);
+      ctx.fillStyle = "#ed9cad";
+      ctx.font = "italic 14px Georgia";
+      centerText("Keep dreaming, keep achieving and keep inspiring everyone around you. The world is so lucky to have you in it. ♡", 620, 1715);
 
       const mimeType = format === "png" ? "image/png" : "image/jpeg";
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mimeType, 0.95));
